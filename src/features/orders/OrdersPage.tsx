@@ -4,16 +4,20 @@ import { useState, useMemo } from "react";
 import {
   useReactTable,
   getCoreRowModel,
-  getSortedRowModel,
-  getFilteredRowModel,
-  getPaginationRowModel,
   flexRender,
   createColumnHelper,
+  type PaginationState,
   type SortingState,
 } from "@tanstack/react-table";
 import { ArrowUpDown, Search, ChevronLeft, ChevronRight } from "lucide-react";
+import { useDebounce } from "../../hooks/useDebounce";
 import { useOrdersQuery } from "./api";
-import type { Order } from "../catalog/schemas";
+import {
+  ORDER_SORT_FIELDS,
+  type Order,
+  type OrderQuery,
+  type OrderSortField,
+} from "../catalog/schemas";
 
 const columnHelper = createColumnHelper<Order>();
 
@@ -33,10 +37,41 @@ const STATUS_STYLES: Record<Order["status"], string> = {
   delivered: "bg-emerald-50 text-emerald-700 border-emerald-200",
 };
 
+const PAGE_SIZE = 5;
+
+const isSortField = (id: string): id is OrderSortField =>
+  (ORDER_SORT_FIELDS as readonly string[]).includes(id);
+
+/** Table state (0-based pageIndex, column sorting) → API query (1-based page). */
+function toOrderQuery(
+  pagination: PaginationState,
+  sorting: SortingState,
+  q: string,
+): OrderQuery {
+  const [first] = sorting;
+  const sortable = first && isSortField(first.id) ? first : undefined;
+  return {
+    page: pagination.pageIndex + 1,
+    pageSize: pagination.pageSize,
+    q,
+    sort: sortable ? (sortable.id as OrderSortField) : "createdAt",
+    dir: sortable ? (sortable.desc ? "desc" : "asc") : "desc",
+  };
+}
+
 export function OrdersPage() {
-  const { data: orders = [], isLoading, isError, error } = useOrdersQuery();
   const [sorting, setSorting] = useState<SortingState>([]);
-  const [globalFilter, setGlobalFilter] = useState("");
+  const [pagination, setPagination] = useState<PaginationState>({
+    pageIndex: 0,
+    pageSize: PAGE_SIZE,
+  });
+  const [filter, setFilter] = useState("");
+  // Don't hit the API on every keystroke: wait until typing pauses.
+  const debouncedFilter = useDebounce(filter.trim(), 300);
+
+  const query = toOrderQuery(pagination, sorting, debouncedFilter);
+  const { data, isLoading, isFetching, isError, error } = useOrdersQuery(query);
+  const orders = data?.items ?? [];
 
   const columns = useMemo(
     () => [
@@ -61,6 +96,7 @@ export function OrdersPage() {
         {
           id: "itemsSummary",
           header: "Items",
+          enableSorting: false, // The API can't sort by a derived text column
           cell: (info) => (
             <span className="line-clamp-1 max-w-xs text-slate-700">
               {info.getValue()}
@@ -96,15 +132,25 @@ export function OrdersPage() {
   const table = useReactTable({
     data: orders,
     columns,
-    state: { sorting, globalFilter },
-    onSortingChange: setSorting,
-    onGlobalFilterChange: setGlobalFilter,
+    // "manual" = the server already filtered, sorted and sliced `data`; the
+    // table just renders it. rowCount lets it work out the page count.
+    manualPagination: true,
+    manualSorting: true,
+    manualFiltering: true,
+    rowCount: data?.total ?? 0,
+    state: { sorting, pagination },
+    onSortingChange: (updater) => {
+      setSorting(updater);
+      setPagination((p) => ({ ...p, pageIndex: 0 })); // New order → back to page 1
+    },
+    onPaginationChange: setPagination,
     getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    initialState: { pagination: { pageSize: 5 } },
   });
+
+  const onFilterChange = (value: string) => {
+    setFilter(value);
+    setPagination((p) => ({ ...p, pageIndex: 0 })); // New results → back to page 1
+  };
 
   if (isLoading) {
     return (
@@ -148,8 +194,8 @@ export function OrdersPage() {
           <input
             id="order-search"
             type="search"
-            value={globalFilter}
-            onChange={(e) => setGlobalFilter(e.target.value)}
+            value={filter}
+            onChange={(e) => onFilterChange(e.target.value)}
             placeholder="Filter by ID or product..."
             className="w-full rounded-lg border border-slate-300 bg-white py-2 pr-3 pl-9 text-sm focus:border-indigo-500 focus:outline-none"
           />
@@ -157,30 +203,52 @@ export function OrdersPage() {
       </div>
 
       <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-xs">
-        <table className="w-full border-collapse text-left text-sm">
+        <table
+          aria-busy={isFetching}
+          className={`w-full border-collapse text-left text-sm transition-opacity ${isFetching ? "opacity-60" : ""}`}
+        >
           <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold tracking-wider text-slate-600 uppercase">
             {table.getHeaderGroups().map((headerGroup) => (
               <tr key={headerGroup.id}>
-                {headerGroup.headers.map((header) => (
-                  <th key={header.id} scope="col" className="px-4 py-3.5">
-                    {header.isPlaceholder ? null : (
-                      <button
-                        type="button"
-                        onClick={header.column.getToggleSortingHandler()}
-                        className="inline-flex items-center gap-1 hover:text-slate-900"
-                      >
-                        {flexRender(
+                {headerGroup.headers.map((header) => {
+                  const sorted = header.column.getIsSorted();
+                  return (
+                    <th
+                      key={header.id}
+                      scope="col"
+                      aria-sort={
+                        sorted === "asc"
+                          ? "ascending"
+                          : sorted === "desc"
+                            ? "descending"
+                            : undefined
+                      }
+                      className="px-4 py-3.5"
+                    >
+                      {header.isPlaceholder ? null : !header.column.getCanSort() ? (
+                        flexRender(
                           header.column.columnDef.header,
                           header.getContext(),
-                        )}
-                        <ArrowUpDown
-                          className="h-3.5 w-3.5 text-slate-400"
-                          aria-hidden="true"
-                        />
-                      </button>
-                    )}
-                  </th>
-                ))}
+                        )
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={header.column.getToggleSortingHandler()}
+                          className="inline-flex items-center gap-1 hover:text-slate-900"
+                        >
+                          {flexRender(
+                            header.column.columnDef.header,
+                            header.getContext(),
+                          )}
+                          <ArrowUpDown
+                            className="h-3.5 w-3.5 text-slate-400"
+                            aria-hidden="true"
+                          />
+                        </button>
+                      )}
+                    </th>
+                  );
+                })}
               </tr>
             ))}
           </thead>
@@ -214,8 +282,8 @@ export function OrdersPage() {
         {/* Pagination Controls */}
         <div className="flex items-center justify-between border-t border-slate-200 px-4 py-3 text-xs text-slate-600">
           <span>
-            Page {table.getState().pagination.pageIndex + 1} of{" "}
-            {Math.max(table.getPageCount(), 1)}
+            Page {pagination.pageIndex + 1} of{" "}
+            {Math.max(table.getPageCount(), 1)} · {data?.total ?? 0} orders
           </span>
           <div className="flex items-center gap-2">
             <button

@@ -3,13 +3,13 @@
 // Next.js Route Handlers in src/app/api/** and read the same data module, so
 // tests and the running app always agree on what the API returns.
 import { http, HttpResponse, delay } from "msw";
-import type { Order } from "@/features/catalog/schemas";
+import { OrderQuerySchema, type Order } from "@/features/catalog/schemas";
 import {
   MOCK_TOKEN,
   MOCK_USER,
   PRODUCTS,
   createOrder,
-  listOrders,
+  queryOrders,
 } from "@/data/catalog";
 
 const isAuthorized = (request: Request) =>
@@ -43,7 +43,8 @@ export const handlers = [
     if (!isAuthorized(request)) {
       return HttpResponse.json({ message: "Unauthorized" }, { status: 401 });
     }
-    return HttpResponse.json(listOrders());
+    const params = Object.fromEntries(new URL(request.url).searchParams);
+    return HttpResponse.json(queryOrders(OrderQuerySchema.parse(params)));
   }),
 
   http.post("*/api/orders", async ({ request }) => {

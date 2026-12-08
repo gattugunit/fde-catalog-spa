@@ -38,3 +38,31 @@ export const OrderSchema = z.object({
 });
 
 export type Order = z.infer<typeof OrderSchema>;
+
+// ---- Orders list: server-side pagination, sorting and filtering ----
+// One schema shared by the Route Handler (validates the query string) and the
+// client (builds it), so both sides agree on names, types and limits.
+export const ORDER_SORT_FIELDS = [
+  "createdAt",
+  "id",
+  "status",
+  "total",
+] as const;
+export type OrderSortField = (typeof ORDER_SORT_FIELDS)[number];
+
+export const OrderQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).default(1), // 1-based, like most REST APIs
+  pageSize: z.coerce.number().int().min(1).max(50).default(5),
+  q: z.string().trim().max(100).default(""),
+  sort: z.enum(ORDER_SORT_FIELDS).default("createdAt"),
+  dir: z.enum(["asc", "desc"]).default("desc"),
+});
+export type OrderQuery = z.infer<typeof OrderQuerySchema>;
+
+export const OrderPageSchema = z.object({
+  items: z.array(OrderSchema),
+  page: z.number().int(),
+  pageSize: z.number().int(),
+  total: z.number().int(), // matching orders across ALL pages
+});
+export type OrderPage = z.infer<typeof OrderPageSchema>;

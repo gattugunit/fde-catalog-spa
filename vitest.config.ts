@@ -22,6 +22,7 @@ export default defineConfig({
         "src/features/checkout/**/*.{ts,tsx}",
         "src/features/catalog/**/*.{ts,tsx}",
         "src/features/auth/**/*.{ts,tsx}",
+        "src/features/orders/**/*.{ts,tsx}",
         "src/hooks/**/*.{ts,tsx}",
         "src/app/(shop)/products/**/*.{ts,tsx}",
       ],
