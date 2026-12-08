@@ -1,6 +1,17 @@
-// POST /api/auth/login — mock login: any email gets the demo user + token.
-import { MOCK_TOKEN, MOCK_USER } from "@/data/catalog";
+// POST /api/auth/login — mock login: any email gets the demo user.
+// The access token goes in the JSON body (the client keeps it in memory and
+// sends it as a Bearer header). The refresh token goes in an httpOnly cookie.
+import { cookies } from "next/headers";
+import { MOCK_USER } from "@/data/catalog";
+import {
+  REFRESH_COOKIE,
+  issueAccessToken,
+  issueRefreshToken,
+  refreshCookieOptions,
+} from "@/lib/tokens";
 
 export async function POST() {
-  return Response.json({ token: MOCK_TOKEN, user: MOCK_USER });
+  const cookieStore = await cookies();
+  cookieStore.set(REFRESH_COOKIE, issueRefreshToken(), refreshCookieOptions);
+  return Response.json({ ...issueAccessToken(), user: MOCK_USER });
 }

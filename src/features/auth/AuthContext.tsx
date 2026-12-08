@@ -8,7 +8,11 @@ import {
   useCallback,
   type ReactNode,
 } from "react";
-import { apiClient, setAuthToken } from "../../api/client";
+import {
+  apiClient,
+  onAccessTokenRefreshed,
+  setAuthToken,
+} from "../../api/client";
 import { useIsHydrated, useLocalStorage } from "../../hooks/useLocalStorage";
 
 export interface User {
@@ -17,8 +21,9 @@ export interface User {
   email: string;
 }
 
+/** Saved in localStorage. The refresh token is NOT here: it's an httpOnly cookie. */
 interface AuthSession {
-  token: string;
+  accessToken: string;
   user: User;
 }
 
@@ -41,15 +46,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const isHydrated = useIsHydrated();
 
   // Sync token into Axios memory whenever session changes
-  setAuthToken(session?.token ?? null);
+  setAuthToken(session?.accessToken ?? null);
+
+  // The Axios interceptor refreshed an expired token: save the new one so a
+  // reload doesn't start from the expired token again.
+  useEffect(
+    () =>
+      onAccessTokenRefreshed((accessToken) =>
+        setSession((prev) => (prev ? { ...prev, accessToken } : prev)),
+      ),
+    [setSession],
+  );
 
   const login = useCallback(
     async (email: string) => {
-      const response = await apiClient.post<AuthSession>("/auth/login", {
+      const { data } = await apiClient.post<AuthSession>("/auth/login", {
         email,
       });
-      setAuthToken(response.data.token);
-      setSession(response.data);
+      setAuthToken(data.accessToken);
+      setSession({ accessToken: data.accessToken, user: data.user });
     },
     [setSession],
   );
@@ -57,6 +72,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = useCallback(() => {
     setAuthToken(null);
     setSession(null);
+    // Only the server can clear the httpOnly refresh cookie. Fire and forget:
+    // the user is signed out locally either way.
+    apiClient.post("/auth/logout").catch(() => {});
   }, [setSession]);
 
   // Listen for global 401 events emitted by our Axios response interceptor
@@ -70,7 +88,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const value = useMemo(
     () => ({
       user: session?.user ?? null,
-      isAuthenticated: Boolean(session?.token),
+      isAuthenticated: Boolean(session?.accessToken),
       isHydrated,
       login,
       logout,

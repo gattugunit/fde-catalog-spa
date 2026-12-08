@@ -24,6 +24,8 @@ export default defineConfig({
         "src/features/auth/**/*.{ts,tsx}",
         "src/features/orders/**/*.{ts,tsx}",
         "src/components/**/*.{ts,tsx}",
+        "src/api/**/*.{ts,tsx}",
+        "src/lib/**/*.{ts,tsx}",
         "src/hooks/**/*.{ts,tsx}",
         "src/app/(shop)/products/**/*.{ts,tsx}",
       ],

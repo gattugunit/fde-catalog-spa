@@ -171,5 +171,4 @@ export function resetOrders() {
   orders = structuredClone(SEED_ORDERS);
 }
 
-export const MOCK_TOKEN = "mock-jwt-token-fde-2026";
 export const MOCK_USER = { id: "u-1", name: "Mohit", email: "mohit@fde.dev" };

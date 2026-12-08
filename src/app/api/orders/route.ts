@@ -2,7 +2,7 @@
 import { z } from "zod";
 import { OrderQuerySchema, OrderSchema } from "@/features/catalog/schemas";
 import { createOrder, queryOrders } from "@/data/catalog";
-import { isAuthorized, unauthorized } from "@/lib/apiAuth";
+import { requireAuth } from "@/lib/apiAuth";
 
 // Orders change per request, so never cache this route.
 export const dynamic = "force-dynamic";
@@ -11,7 +11,8 @@ const CreateOrderBody = OrderSchema.pick({ items: true, total: true });
 
 // GET /api/orders?page=1&pageSize=5&q=logitech&sort=total&dir=asc
 export async function GET(request: Request) {
-  if (!isAuthorized(request)) return unauthorized();
+  const denied = requireAuth(request);
+  if (denied) return denied;
 
   const params = Object.fromEntries(new URL(request.url).searchParams);
   const parsed = OrderQuerySchema.safeParse(params);
@@ -25,7 +26,8 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  if (!isAuthorized(request)) return unauthorized();
+  const denied = requireAuth(request);
+  if (denied) return denied;
 
   // Never trust the client: validate the body on the server too.
   const parsed = CreateOrderBody.safeParse(await request.json());

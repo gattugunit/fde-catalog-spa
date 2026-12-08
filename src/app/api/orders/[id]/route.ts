@@ -2,7 +2,7 @@
 import { z } from "zod";
 import { OrderPatchSchema } from "@/features/catalog/schemas";
 import { cancelOrder } from "@/data/catalog";
-import { isAuthorized, unauthorized } from "@/lib/apiAuth";
+import { requireAuth } from "@/lib/apiAuth";
 
 export const dynamic = "force-dynamic";
 
@@ -10,7 +10,8 @@ export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  if (!isAuthorized(request)) return unauthorized();
+  const denied = requireAuth(request);
+  if (denied) return denied;
 
   const parsed = OrderPatchSchema.safeParse(await request.json());
   if (!parsed.success) {

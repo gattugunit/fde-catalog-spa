@@ -7,9 +7,8 @@ import { server } from "@/test/mswServer";
 import { renderWithProviders } from "@/test/renderWithProviders";
 import { createOrder } from "@/data/catalog";
 import { Toaster } from "@/components/ui/Toaster";
+import { readSavedSession, saveTestSession } from "@/test/session";
 import { OrdersPage } from "../OrdersPage";
-
-const SESSION_KEY = "fde_auth_session";
 
 /** Adds `count` orders on top of the seed order ORD-9041 (oldest). */
 function seedExtraOrders(count: number) {
@@ -32,15 +31,7 @@ const dataRows = () =>
   within(screen.getByRole("table")).getAllByRole("row").slice(1);
 
 describe("OrdersPage (server-side pagination)", () => {
-  beforeEach(() => {
-    localStorage.setItem(
-      SESSION_KEY,
-      JSON.stringify({
-        token: "t-1",
-        user: { id: "u-1", name: "Mohit", email: "mohit@fde.dev" },
-      }),
-    );
-  });
+  beforeEach(() => void saveTestSession());
 
   it("requests one page at a time and pages through the results", async () => {
     const user = userEvent.setup();
@@ -147,15 +138,7 @@ describe("OrdersPage (server-side pagination)", () => {
 });
 
 describe("OrdersPage: cancel an order (optimistic update)", () => {
-  beforeEach(() => {
-    localStorage.setItem(
-      SESSION_KEY,
-      JSON.stringify({
-        token: "t-1",
-        user: { id: "u-1", name: "Mohit", email: "mohit@fde.dev" },
-      }),
-    );
-  });
+  beforeEach(() => void saveTestSession());
 
   const renderPage = () =>
     renderWithProviders(
@@ -290,5 +273,34 @@ describe("OrdersPage: cancel an order (optimistic update)", () => {
     expect(
       screen.getByRole("button", { name: `Cancel order ${orderId}` }),
     ).toBeInTheDocument();
+  });
+});
+
+describe("OrdersPage with an expired access token", () => {
+  it("refreshes silently, shows the orders and saves the new token", async () => {
+    const expired = saveTestSession({ expired: true });
+    renderWithProviders(<OrdersPage />, { initialEntries: ["/orders"] });
+
+    expect(await screen.findByText(/ORD-9041/)).toBeInTheDocument();
+    await waitFor(() => {
+      const saved = readSavedSession();
+      expect(saved?.accessToken).toMatch(/^fde-access\./);
+      expect(saved?.accessToken).not.toBe(expired);
+    });
+  });
+
+  it("signs the user out when the session can't be refreshed", async () => {
+    server.use(
+      http.post("*/api/auth/refresh", () =>
+        HttpResponse.json({ message: "Session expired" }, { status: 401 }),
+      ),
+    );
+    saveTestSession({ expired: true });
+    renderWithProviders(<OrdersPage />, { initialEntries: ["/orders"] });
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Your session has expired. Please sign in again.",
+    );
+    await waitFor(() => expect(readSavedSession()).toBeNull());
   });
 });
