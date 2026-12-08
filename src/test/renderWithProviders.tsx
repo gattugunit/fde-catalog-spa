@@ -1,7 +1,7 @@
-import React from "react";
+import type React from "react";
 import { render, type RenderOptions } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { MemoryRouter } from "react-router";
+import { setMockUrl } from "./mockNavigation";
 import { AuthProvider } from "@/features/auth/AuthContext";
 
 interface WrapperOptions extends Omit<RenderOptions, "wrapper"> {
@@ -12,6 +12,10 @@ export function renderWithProviders(
   ui: React.ReactElement,
   { initialEntries = ["/checkout"], ...options }: WrapperOptions = {},
 ) {
+  // Same option name as React Router's MemoryRouter; drives the mocked
+  // usePathname() / useSearchParams() from next/navigation.
+  setMockUrl(initialEntries[0] ?? "/");
+
   const queryClient = new QueryClient({
     defaultOptions: {
       queries: { retry: false },
@@ -22,11 +26,7 @@ export function renderWithProviders(
   function Wrapper({ children }: { children: React.ReactNode }) {
     return (
       <QueryClientProvider client={queryClient}>
-        <AuthProvider>
-          <MemoryRouter initialEntries={initialEntries}>
-            {children}
-          </MemoryRouter>
-        </AuthProvider>
+        <AuthProvider>{children}</AuthProvider>
       </QueryClientProvider>
     );
   }

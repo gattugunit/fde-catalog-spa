@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * Day 2 – Performance Optimization
  * VirtualCatalogList renders a large (500+ item) flat list of product rows
@@ -7,7 +9,8 @@
  */
 import { useRef, useCallback } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { Link } from "react-router";
+import Link from "next/link";
+import Image from "next/image";
 import { Star, ShoppingCart } from "lucide-react";
 import { memo } from "react";
 import type { Product } from "./schemas";
@@ -17,37 +20,51 @@ import { useCartStore } from "../cart/useCartStore";
 interface ProductRowProps {
   product: Product;
   onAddToCart: (product: Product) => void;
+  linkToDetail: boolean;
 }
 
 const ProductRow = memo(function ProductRow({
   product,
   onAddToCart,
+  linkToDetail,
 }: ProductRowProps) {
+  const info = (
+    <>
+      <span className="block truncate">{product.title}</span>
+      <span className="flex items-center gap-1 text-xs text-amber-700">
+        <Star
+          className="h-3 w-3 fill-amber-400 text-amber-400"
+          aria-hidden="true"
+        />
+        {product.rating.toFixed(1)}
+        <span className="ml-2 text-slate-500 capitalize">
+          {product.category}
+        </span>
+      </span>
+    </>
+  );
+  const infoClass = "min-w-0 flex-1 font-medium text-slate-900";
+
   return (
     <div className="flex items-center gap-4 border-b border-slate-100 px-4 py-3 hover:bg-slate-50">
-      <img
+      <Image
         src={product.imageUrl}
         alt={product.title}
+        width={56}
+        height={56}
         className="h-14 w-14 flex-shrink-0 rounded-lg object-cover"
-        loading="lazy"
       />
 
-      <Link
-        to={`/products/${product.id}`}
-        className="min-w-0 flex-1 font-medium text-slate-900 hover:text-indigo-600"
-      >
-        <span className="block truncate">{product.title}</span>
-        <span className="flex items-center gap-1 text-xs text-amber-700">
-          <Star
-            className="h-3 w-3 fill-amber-400 text-amber-400"
-            aria-hidden="true"
-          />
-          {product.rating.toFixed(1)}
-          <span className="ml-2 text-slate-500 capitalize">
-            {product.category}
-          </span>
-        </span>
-      </Link>
+      {linkToDetail ? (
+        <Link
+          href={`/products/${product.id}`}
+          className={`${infoClass} hover:text-indigo-600`}
+        >
+          {info}
+        </Link>
+      ) : (
+        <div className={infoClass}>{info}</div>
+      )}
 
       <span className="font-bold text-slate-900">${product.price}</span>
 
@@ -69,11 +86,18 @@ interface VirtualCatalogListProps {
   products: Product[];
   /** Height of the scrollable container in pixels (default: 600) */
   containerHeight?: number;
+  /**
+   * Link each row to /products/:id (default true). Turn off for synthetic
+   * data: Next's <Link> prefetches visible links, so rows pointing at pages
+   * that don't exist cause a 404 request per row.
+   */
+  linkToDetail?: boolean;
 }
 
 export function VirtualCatalogList({
   products,
   containerHeight = 600,
+  linkToDetail = true,
 }: VirtualCatalogListProps) {
   const parentRef = useRef<HTMLDivElement>(null);
   const addItem = useCartStore((state) => state.addItem);
@@ -118,7 +142,11 @@ export function VirtualCatalogList({
                 transform: `translateY(${virtualRow.start}px)`,
               }}
             >
-              <ProductRow product={product} onAddToCart={handleAddToCart} />
+              <ProductRow
+                product={product}
+                onAddToCart={handleAddToCart}
+                linkToDetail={linkToDetail}
+              />
             </div>
           );
         })}

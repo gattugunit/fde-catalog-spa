@@ -1,24 +1,25 @@
+"use client";
+
 import { useState } from "react";
-import { useLocation, useNavigate } from "react-router";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Lock } from "lucide-react";
 import { useAuth } from "./AuthContext";
 
 export function LoginPage() {
   const { login } = useAuth();
-  const navigate = useNavigate();
-  const location = useLocation();
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const [email, setEmail] = useState("mohit@fde.dev");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const redirectTo =
-    (location.state as { from?: string } | null)?.from || "/orders";
+  const redirectTo = safeRedirect(searchParams.get("from"));
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
     try {
       await login(email);
-      navigate(redirectTo, { replace: true });
+      router.replace(redirectTo);
     } finally {
       setIsSubmitting(false);
     }
@@ -71,4 +72,14 @@ export function LoginPage() {
       </form>
     </div>
   );
+}
+
+/**
+ * Only allow same-site paths like "/orders". Rejects "https://evil.com" and
+ * protocol-relative "//evil.com" (and "/\evil.com", which browsers treat the
+ * same), which would turn login into an open redirect.
+ */
+export function safeRedirect(from: string | null): string {
+  if (!from || !from.startsWith("/") || /^\/[/\\]/.test(from)) return "/orders";
+  return from;
 }

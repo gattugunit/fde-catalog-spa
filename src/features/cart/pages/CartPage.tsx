@@ -1,4 +1,6 @@
-import { Link } from "react-router";
+"use client";
+
+import Link from "next/link";
 import { Minus, Plus, Trash2, ShoppingBag, ArrowLeft } from "lucide-react";
 import { useCartStore, selectTotalPrice } from "../useCartStore";
 
@@ -22,7 +24,7 @@ export function CartPage() {
           Add hardware from the catalog before checking out.
         </p>
         <Link
-          to="/"
+          href="/"
           className="mt-5 inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -101,7 +103,7 @@ export function CartPage() {
           Total: ${totalPrice.toFixed(2)}
         </span>
         <Link
-          to="/checkout"
+          href="/checkout"
           className="rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white hover:bg-indigo-700"
         >
           Proceed to Checkout

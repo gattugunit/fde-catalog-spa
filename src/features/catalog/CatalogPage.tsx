@@ -1,6 +1,9 @@
+"use client";
+
 import { useState, useMemo } from "react";
 import { Search } from "lucide-react";
 import { useProductsQuery } from "./api";
+import type { Product } from "./schemas";
 import { ProductCard, ProductCardSkeleton } from "./ProductCard";
 import { CategorySchema, type Category } from "./schemas";
 import { useDebounce } from "../../hooks/useDebounce";
@@ -8,14 +11,19 @@ import { useCartStore } from "../cart/useCartStore";
 
 const CATEGORIES: Array<"all" | Category> = ["all", ...CategorySchema.options];
 
-export function CatalogPage() {
+interface CatalogPageProps {
+  /** Server-rendered products; see useProductsQuery */
+  initialProducts?: Product[];
+}
+
+export function CatalogPage({ initialProducts }: CatalogPageProps = {}) {
   const {
     data: products,
     isLoading,
     isError,
     error,
     refetch,
-  } = useProductsQuery();
+  } = useProductsQuery(initialProducts);
 
   const addItem = useCartStore((state) => state.addItem);
   const [search, setSearch] = useState("");
@@ -185,10 +193,11 @@ export function CatalogPage() {
       {/* State 4: Responsive CSS Grid */}
       {!isLoading && !isError && filteredProducts.length > 0 && (
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {filteredProducts.map((product) => (
+          {filteredProducts.map((product, index) => (
             <ProductCard
               key={product.id}
               product={product}
+              imagePreload={index < 3}
               onAddToCart={addItem}
             />
           ))}

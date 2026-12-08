@@ -1,3 +1,5 @@
+"use client";
+
 import {
   createContext,
   useContext,
@@ -7,7 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { apiClient, setAuthToken } from "../../api/client";
-import { useLocalStorage } from "../../hooks/useLocalStorage";
+import { useIsHydrated, useLocalStorage } from "../../hooks/useLocalStorage";
 
 export interface User {
   id: string;
@@ -23,6 +25,8 @@ interface AuthSession {
 interface AuthContextValue {
   user: User | null;
   isAuthenticated: boolean;
+  /** false until the saved session has been read on the client */
+  isHydrated: boolean;
   login: (email: string) => Promise<void>;
   logout: () => void;
 }
@@ -34,6 +38,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     "fde_auth_session",
     null,
   );
+  const isHydrated = useIsHydrated();
 
   // Sync token into Axios memory whenever session changes
   setAuthToken(session?.token ?? null);
@@ -66,17 +71,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => ({
       user: session?.user ?? null,
       isAuthenticated: Boolean(session?.token),
+      isHydrated,
       login,
       logout,
     }),
-    [session, login, logout],
+    [session, isHydrated, login, logout],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
-// Provider + hook are intentionally co-located; HMR falls back to a full reload for this file.
-// eslint-disable-next-line react-refresh/only-export-components
 export function useAuth() {
   const context = useContext(AuthContext);
   if (!context) {

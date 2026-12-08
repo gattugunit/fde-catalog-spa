@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * Day 2 – Large-List Performance Demo
  * Generates 500 synthetic products and renders them through VirtualCatalogList.
@@ -43,7 +45,12 @@ export function PerfDemoPage() {
         </p>
       </div>
 
-      <VirtualCatalogList products={products} containerHeight={640} />
+      {/* Synthetic products have no detail pages, so rows don't link anywhere */}
+      <VirtualCatalogList
+        products={products}
+        containerHeight={640}
+        linkToDetail={false}
+      />
     </section>
   );
 }
