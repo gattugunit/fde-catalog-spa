@@ -25,7 +25,7 @@ export const ProductListSchema = z.array(ProductSchema);
 export const OrderSchema = z.object({
   id: z.string(),
   createdAt: z.string(),
-  status: z.enum(["processing", "shipped", "delivered"]),
+  status: z.enum(["processing", "shipped", "delivered", "cancelled"]),
   total: z.number().positive(),
   items: z.array(
     z.object({
@@ -66,3 +66,6 @@ export const OrderPageSchema = z.object({
   total: z.number().int(), // matching orders across ALL pages
 });
 export type OrderPage = z.infer<typeof OrderPageSchema>;
+
+// PATCH /api/orders/:id — the only change a customer may make is cancelling.
+export const OrderPatchSchema = z.object({ status: z.literal("cancelled") });

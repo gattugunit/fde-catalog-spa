@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { useCartStore, selectTotalPrice } from "../cart/useCartStore";
 import { useAuth } from "../auth/AuthContext";
+import { toast } from "@/components/ui/toast";
 import { useCreateOrderMutation } from "../orders/api";
 import { CheckoutFormSchema, type CheckoutFormValues } from "./checkoutSchema";
 
@@ -59,7 +60,7 @@ export function CheckoutPage() {
     }
 
     try {
-      await createOrder.mutateAsync({
+      const order = await createOrder.mutateAsync({
         idempotencyKey: crypto.randomUUID(),
         total: totalPrice,
         items: items.map((item) => ({
@@ -71,6 +72,7 @@ export function CheckoutPage() {
       });
 
       clearCart();
+      toast.success(`Order ${order.id} placed`);
       router.push("/orders");
     } catch {
       // Error is surfaced via createOrder.isError — no rethrow needed

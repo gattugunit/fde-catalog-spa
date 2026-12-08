@@ -5,6 +5,7 @@ import { server } from "./mswServer";
 import { resetMockNavigation } from "./mockNavigation";
 import { useCartStore } from "@/features/cart/useCartStore";
 import { resetOrders } from "@/data/catalog";
+import { useToastStore } from "@/components/ui/toast";
 
 // Replace Next's router hooks for every test file (see mockNavigation.ts).
 vi.mock("next/navigation", async () => {
@@ -23,6 +24,7 @@ afterEach(() => {
   useCartStore.setState({ items: [] });
   resetOrders(); // Orders created by one test must not leak into the next
   resetMockNavigation();
+  useToastStore.setState({ toasts: [] });
 });
 
 afterAll(() => server.close());

@@ -6,6 +6,7 @@ import { http, HttpResponse } from "msw";
 import { server } from "@/test/mswServer";
 import { renderWithProviders } from "@/test/renderWithProviders";
 import { createOrder } from "@/data/catalog";
+import { Toaster } from "@/components/ui/Toaster";
 import { OrdersPage } from "../OrdersPage";
 
 const SESSION_KEY = "fde_auth_session";
@@ -142,5 +143,152 @@ describe("OrdersPage (server-side pagination)", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Failed to load orders: Database offline",
     );
+  });
+});
+
+describe("OrdersPage: cancel an order (optimistic update)", () => {
+  beforeEach(() => {
+    localStorage.setItem(
+      SESSION_KEY,
+      JSON.stringify({
+        token: "t-1",
+        user: { id: "u-1", name: "Mohit", email: "mohit@fde.dev" },
+      }),
+    );
+  });
+
+  const renderPage = () =>
+    renderWithProviders(
+      <>
+        <OrdersPage />
+        <Toaster />
+      </>,
+      { initialEntries: ["/orders"] },
+    );
+
+  /** A PATCH handler we can release by hand, to observe the in-flight UI. */
+  function holdPatch(response: () => Response) {
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    server.use(
+      http.patch("*/api/orders/:id", async () => {
+        await gate;
+        return response();
+      }),
+    );
+    return release;
+  }
+
+  it("only offers Cancel on orders that haven't shipped", async () => {
+    seedExtraOrders(1);
+    renderPage();
+    await screen.findByText("Page 1 of 1 · 2 orders");
+
+    const [processingRow, deliveredRow] = dataRows();
+    expect(
+      within(processingRow!).getByRole("button", { name: /cancel order/i }),
+    ).toBeInTheDocument();
+    expect(
+      within(deliveredRow!).queryByRole("button", { name: /cancel order/i }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("asks for confirmation; Keep order / Escape close the dialog and restore focus", async () => {
+    const user = userEvent.setup();
+    seedExtraOrders(1);
+    renderPage();
+    await screen.findByText("Page 1 of 1 · 2 orders");
+    const opener = screen.getByRole("button", { name: /^cancel order ORD-/i });
+
+    await user.click(opener);
+    const dialog = screen.getByRole("alertdialog", {
+      name: /cancel order ORD-/i,
+    });
+    expect(dialog).toHaveAccessibleDescription(/can't be undone/i);
+    // Focus starts on the safe choice, and Tab can't leave the dialog
+    expect(
+      within(dialog).getByRole("button", { name: "Keep order" }),
+    ).toHaveFocus();
+    await user.tab();
+    expect(
+      within(dialog).getByRole("button", { name: "Cancel order" }),
+    ).toHaveFocus();
+    await user.tab();
+    expect(
+      within(dialog).getByRole("button", { name: "Keep order" }),
+    ).toHaveFocus();
+
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    expect(opener).toHaveFocus();
+
+    await user.click(opener);
+    await user.click(screen.getByRole("button", { name: "Keep order" }));
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    expect(dataRows()[0]).toHaveTextContent("processing");
+  });
+
+  it("shows 'cancelled' before the server answers, then confirms with a toast", async () => {
+    const user = userEvent.setup();
+    seedExtraOrders(1);
+    renderPage();
+    await screen.findByText("Page 1 of 1 · 2 orders");
+    const orderId = dataRows()[0]!.textContent!.match(/ORD-\d+/)![0];
+    const release = holdPatch(() =>
+      HttpResponse.json({
+        id: orderId,
+        createdAt: "2026-12-01T00:00:00Z",
+        status: "cancelled",
+        total: 10,
+        items: [],
+      }),
+    );
+
+    await user.click(
+      screen.getByRole("button", { name: `Cancel order ${orderId}` }),
+    );
+    await user.click(screen.getByRole("button", { name: "Cancel order" }));
+
+    // Server hasn't responded yet, but the UI already shows the result
+    await waitFor(() => expect(dataRows()[0]).toHaveTextContent("cancelled"));
+    expect(
+      screen.queryByRole("button", { name: `Cancel order ${orderId}` }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+
+    release();
+    expect(
+      await screen.findByText(`Order ${orderId} cancelled`),
+    ).toBeInTheDocument();
+  });
+
+  it("rolls back and shows an error toast when the server refuses", async () => {
+    const user = userEvent.setup();
+    seedExtraOrders(1);
+    renderPage();
+    await screen.findByText("Page 1 of 1 · 2 orders");
+    const orderId = dataRows()[0]!.textContent!.match(/ORD-\d+/)![0];
+    const release = holdPatch(() =>
+      HttpResponse.json(
+        { message: "Order is already shipped" },
+        { status: 409 },
+      ),
+    );
+
+    await user.click(
+      screen.getByRole("button", { name: `Cancel order ${orderId}` }),
+    );
+    await user.click(screen.getByRole("button", { name: "Cancel order" }));
+    await waitFor(() => expect(dataRows()[0]).toHaveTextContent("cancelled"));
+
+    release();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      `Couldn't cancel ${orderId}: Order is already shipped`,
+    );
+    await waitFor(() => expect(dataRows()[0]).toHaveTextContent("processing"));
+    expect(
+      screen.getByRole("button", { name: `Cancel order ${orderId}` }),
+    ).toBeInTheDocument();
   });
 });

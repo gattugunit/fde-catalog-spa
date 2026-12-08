@@ -10,8 +10,9 @@ import {
   type SortingState,
 } from "@tanstack/react-table";
 import { ArrowUpDown, Search, ChevronLeft, ChevronRight } from "lucide-react";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useDebounce } from "../../hooks/useDebounce";
-import { useOrdersQuery } from "./api";
+import { useCancelOrderMutation, useOrdersQuery } from "./api";
 import {
   ORDER_SORT_FIELDS,
   type Order,
@@ -35,6 +36,7 @@ const STATUS_STYLES: Record<Order["status"], string> = {
   processing: "bg-amber-50 text-amber-700 border-amber-200",
   shipped: "bg-sky-50 text-sky-700 border-sky-200",
   delivered: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  cancelled: "bg-slate-100 text-slate-600 border-slate-200",
 };
 
 const PAGE_SIZE = 5;
@@ -72,6 +74,9 @@ export function OrdersPage() {
   const query = toOrderQuery(pagination, sorting, debouncedFilter);
   const { data, isLoading, isFetching, isError, error } = useOrdersQuery(query);
   const orders = data?.items ?? [];
+
+  const cancelOrder = useCancelOrderMutation();
+  const [orderToCancel, setOrderToCancel] = useState<Order | null>(null);
 
   const columns = useMemo(
     () => [
@@ -124,6 +129,21 @@ export function OrdersPage() {
             {currencyFormatter.format(info.getValue())}
           </span>
         ),
+      }),
+      columnHelper.display({
+        id: "actions",
+        header: () => <span className="sr-only">Actions</span>,
+        cell: ({ row }) =>
+          row.original.status === "processing" ? (
+            <button
+              type="button"
+              onClick={() => setOrderToCancel(row.original)}
+              aria-label={`Cancel order ${row.original.id}`}
+              className="rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:border-red-300 hover:bg-red-50 hover:text-red-700"
+            >
+              Cancel
+            </button>
+          ) : null,
       }),
     ],
     [],
@@ -307,6 +327,19 @@ export function OrdersPage() {
           </div>
         </div>
       </div>
+
+      <ConfirmDialog
+        open={orderToCancel !== null}
+        title={`Cancel order ${orderToCancel?.id ?? ""}?`}
+        description="The order hasn't shipped yet, so it can be cancelled. This can't be undone."
+        confirmLabel="Cancel order"
+        cancelLabel="Keep order"
+        onCancel={() => setOrderToCancel(null)}
+        onConfirm={() => {
+          if (orderToCancel) cancelOrder.mutate(orderToCancel.id);
+          setOrderToCancel(null);
+        }}
+      />
     </section>
   );
 }

@@ -146,6 +146,26 @@ export function createOrder(input: Pick<Order, "items" | "total">): Order {
   return order;
 }
 
+export type CancelResult =
+  | { ok: true; order: Order }
+  | { ok: false; status: 404 | 409; message: string };
+
+/** Only orders that haven't shipped yet can be cancelled. */
+export function cancelOrder(id: string): CancelResult {
+  const existing = orders.find((o) => o.id === id);
+  if (!existing) return { ok: false, status: 404, message: "Order not found" };
+  if (existing.status !== "processing") {
+    return {
+      ok: false,
+      status: 409,
+      message: `Order is already ${existing.status}`,
+    };
+  }
+  const order: Order = { ...existing, status: "cancelled" };
+  orders = orders.map((o) => (o.id === id ? order : o));
+  return { ok: true, order };
+}
+
 /** Test helper: restore the seed data between tests. */
 export function resetOrders() {
   orders = structuredClone(SEED_ORDERS);

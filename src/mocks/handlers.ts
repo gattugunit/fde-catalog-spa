@@ -8,6 +8,7 @@ import {
   MOCK_TOKEN,
   MOCK_USER,
   PRODUCTS,
+  cancelOrder,
   createOrder,
   queryOrders,
 } from "@/data/catalog";
@@ -54,5 +55,19 @@ export const handlers = [
     }
     const body = (await request.json()) as Pick<Order, "items" | "total">;
     return HttpResponse.json(createOrder(body), { status: 201 });
+  }),
+
+  http.patch("*/api/orders/:id", async ({ params, request }) => {
+    await delay(300);
+    if (!isAuthorized(request)) {
+      return HttpResponse.json({ message: "Unauthorized" }, { status: 401 });
+    }
+    const result = cancelOrder(String(params.id));
+    return result.ok
+      ? HttpResponse.json(result.order)
+      : HttpResponse.json(
+          { message: result.message },
+          { status: result.status },
+        );
   }),
 ];
