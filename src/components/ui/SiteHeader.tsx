@@ -19,7 +19,7 @@ const NAV = [
  * Client Component. The surrounding layout stays a Server Component.
  */
 export function SiteHeader() {
-  const { user, isAuthenticated, login, logout } = useAuth();
+  const { user, isAuthenticated, logout } = useAuth();
   const cartCount = useCartStore(selectTotalCount);
   const pathname = usePathname();
 
@@ -87,14 +87,13 @@ export function SiteHeader() {
               </button>
             </div>
           ) : (
-            <button
-              type="button"
-              onClick={() => login("mohit@fde.dev")}
+            <Link
+              href={`/login?from=${encodeURIComponent(pathname)}`}
               className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-slate-800"
             >
               <LogIn className="h-4 w-4" aria-hidden="true" />
               Sign In
-            </button>
+            </Link>
           )}
         </div>
       </div>

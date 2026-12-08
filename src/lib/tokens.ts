@@ -1,3 +1,5 @@
+import { getServerEnv } from "@/config/env";
+
 // Mock token service, shared by the Route Handlers and the MSW test handlers.
 //
 // Real systems use a signed JWT for the access token (so the server can
@@ -8,7 +10,7 @@
 
 /** Access tokens expire quickly to limit the damage if one leaks. */
 export const ACCESS_TOKEN_TTL_MS =
-  Number(process.env.AUTH_ACCESS_TOKEN_TTL_SECONDS ?? 300) * 1000;
+  getServerEnv().AUTH_ACCESS_TOKEN_TTL_SECONDS * 1000;
 
 export const REFRESH_COOKIE = "fde_refresh";
 export const REFRESH_TOKEN_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 days

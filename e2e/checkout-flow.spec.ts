@@ -5,6 +5,7 @@
 // API is served by Next Route Handlers. Each test gets a fresh browser
 // context, so localStorage (auth session, persisted cart) starts clean.
 import { test, expect, type Page } from "@playwright/test";
+import { submitLogin } from "./helpers";
 
 const MOUSE = "Logitech MX Master 3S"; // $99, from src/data/catalog.ts
 
@@ -30,7 +31,7 @@ test("happy path: sign in, add to cart, check out, see the order in history", as
   });
 
   await test.step("sign in returns to the originally requested page", async () => {
-    await page.getByRole("button", { name: /sign in & continue/i }).click();
+    await submitLogin(page);
     await expect(page).toHaveURL(/\/orders$/);
     await expect(
       page.getByRole("heading", { name: "My Orders" }),
@@ -130,6 +131,12 @@ test("checkout blocks submission and announces errors for invalid input", async 
     .getByRole("button", { name: /^add$/i })
     .click();
   await page.goto("/checkout");
+  // Checkout needs an account: a guest is sent to sign in, then returned
+  await expect(page).toHaveURL(/\/login\?from=%2Fcheckout$/);
+  await submitLogin(page);
+  await expect(page).toHaveURL(/\/checkout$/);
+  await page.getByLabel("Full Name").fill("");
+  await page.getByLabel("Email Address").fill("");
 
   await page.getByLabel("Postal Code").fill("12ab");
   await page.getByRole("button", { name: /place order/i }).click();

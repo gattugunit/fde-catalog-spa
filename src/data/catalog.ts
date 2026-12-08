@@ -167,3 +167,16 @@ export function resetOrders() {
 }
 
 export const MOCK_USER = { id: "u-1", name: "Mohit", email: "mohit@fde.dev" };
+
+/** The mock API's one account. Documented in the README and on /login. */
+export const DEMO_CREDENTIALS = {
+  email: MOCK_USER.email,
+  password: "fde-demo-2026",
+};
+
+export function checkCredentials(email: string, password: string) {
+  return (
+    email.toLowerCase() === DEMO_CREDENTIALS.email &&
+    password === DEMO_CREDENTIALS.password
+  );
+}

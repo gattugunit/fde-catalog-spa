@@ -1,13 +1,11 @@
-// GET/POST /api/orders — requires a Bearer token, like a real protected API.
-import { z } from "zod";
-import { OrderQuerySchema, OrderSchema } from "@/api/contracts";
+// GET/POST /api/orders — requires a valid access token.
+import { CreateOrderRequestSchema, OrderQuerySchema } from "@/api/contracts";
 import { createOrder, queryOrders } from "@/data/catalog";
 import { requireAuth } from "@/lib/apiAuth";
+import { readJson, validationError } from "@/lib/apiResponse";
 
 // Orders change per request, so never cache this route.
 export const dynamic = "force-dynamic";
-
-const CreateOrderBody = OrderSchema.pick({ items: true, total: true });
 
 // GET /api/orders?page=1&pageSize=5&q=logitech&sort=total&dir=asc
 export async function GET(request: Request) {
@@ -16,12 +14,7 @@ export async function GET(request: Request) {
 
   const params = Object.fromEntries(new URL(request.url).searchParams);
   const parsed = OrderQuerySchema.safeParse(params);
-  if (!parsed.success) {
-    return Response.json(
-      { message: "Invalid query", issues: z.treeifyError(parsed.error) },
-      { status: 400 },
-    );
-  }
+  if (!parsed.success) return validationError("Invalid query", parsed.error);
   return Response.json(queryOrders(parsed.data));
 }
 
@@ -30,12 +23,7 @@ export async function POST(request: Request) {
   if (denied) return denied;
 
   // Never trust the client: validate the body on the server too.
-  const parsed = CreateOrderBody.safeParse(await request.json());
-  if (!parsed.success) {
-    return Response.json(
-      { message: "Invalid order", issues: z.treeifyError(parsed.error) },
-      { status: 400 },
-    );
-  }
+  const parsed = CreateOrderRequestSchema.safeParse(await readJson(request));
+  if (!parsed.success) return validationError("Invalid order", parsed.error);
   return Response.json(createOrder(parsed.data), { status: 201 });
 }

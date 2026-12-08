@@ -26,6 +26,8 @@ export default defineConfig({
         "src/components/**/*.{ts,tsx}",
         "src/api/**/*.{ts,tsx}",
         "src/lib/**/*.{ts,tsx}",
+        "src/services/**/*.{ts,tsx}",
+        "src/config/**/*.{ts,tsx}",
         "src/hooks/**/*.{ts,tsx}",
         "src/app/(shop)/products/**/*.{ts,tsx}",
       ],

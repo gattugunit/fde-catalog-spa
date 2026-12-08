@@ -1,16 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
-import { apiClient } from "@/api/client";
-import { ProductListSchema, type Product } from "@/api/contracts";
+import type { Product } from "@/api/contracts";
+import { productsService } from "@/services/products.service";
 
 // Centralized query keys prevent typo bugs when invalidating cache later
 export const catalogKeys = {
   all: ["products"] as const,
 };
-
-async function fetchProducts(): Promise<Product[]> {
-  const { data } = await apiClient.get("/products");
-  return ProductListSchema.parse(data);
-}
 
 const FIVE_MINUTES = 1000 * 60 * 5;
 
@@ -23,7 +18,7 @@ const FIVE_MINUTES = 1000 * 60 * 5;
 export function useProductsQuery(initialProducts?: Product[]) {
   return useQuery({
     queryKey: catalogKeys.all,
-    queryFn: fetchProducts,
+    queryFn: productsService.list,
     initialData: initialProducts,
     staleTime: FIVE_MINUTES, // Data stays fresh for 5 minutes (no redundant refetches)
   });

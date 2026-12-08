@@ -8,14 +8,12 @@ import {
   useCallback,
   type ReactNode,
 } from "react";
-import { apiClient, onAccessTokenRefreshed, setAuthToken } from "@/api/client";
+import { onAccessTokenRefreshed, setAuthToken } from "@/api/client";
+import type { LoginRequest, User } from "@/api/contracts";
+import { authService } from "@/services/auth.service";
 import { useIsHydrated, useLocalStorage } from "@/hooks/useLocalStorage";
 
-export interface User {
-  id: string;
-  name: string;
-  email: string;
-}
+export type { User };
 
 /** Saved in localStorage. The refresh token is NOT here: it's an httpOnly cookie. */
 interface AuthSession {
@@ -28,7 +26,7 @@ interface AuthContextValue {
   isAuthenticated: boolean;
   /** false until the saved session has been read on the client */
   isHydrated: boolean;
-  login: (email: string) => Promise<void>;
+  login: (credentials: LoginRequest) => Promise<void>;
   logout: () => void;
 }
 
@@ -55,12 +53,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const login = useCallback(
-    async (email: string) => {
-      const { data } = await apiClient.post<AuthSession>("/auth/login", {
-        email,
-      });
-      setAuthToken(data.accessToken);
-      setSession({ accessToken: data.accessToken, user: data.user });
+    async (credentials: LoginRequest) => {
+      const { accessToken, user } = await authService.login(credentials);
+      setAuthToken(accessToken);
+      setSession({ accessToken, user });
     },
     [setSession],
   );
@@ -70,7 +66,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSession(null);
     // Only the server can clear the httpOnly refresh cookie. Fire and forget:
     // the user is signed out locally either way.
-    apiClient.post("/auth/logout").catch(() => {});
+    authService.logout().catch(() => {});
   }, [setSession]);
 
   // Listen for global 401 events emitted by our Axios response interceptor

@@ -1,6 +1,7 @@
 // e2e/auth-refresh.spec.ts
 // The real refresh flow, with a real httpOnly cookie (unit tests can't cover it).
 import { test, expect } from "@playwright/test";
+import { submitLogin } from "./helpers";
 
 const SESSION_KEY = "fde_auth_session";
 
@@ -9,7 +10,7 @@ test("an expired access token is refreshed via the httpOnly cookie", async ({
   context,
 }) => {
   await page.goto("/login?from=%2Forders");
-  await page.getByRole("button", { name: /sign in & continue/i }).click();
+  await submitLogin(page);
   await expect(page.getByRole("heading", { name: "My Orders" })).toBeVisible();
 
   // The refresh token is a cookie JavaScript can't read

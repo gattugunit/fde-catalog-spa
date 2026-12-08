@@ -19,13 +19,15 @@ import {
   selectTotalPrice,
 } from "@/features/cart/store/useCartStore";
 import { useAuth } from "@/features/auth/AuthContext";
+import { TextField } from "@/components/ui/TextField";
 import { toast } from "@/components/ui/toast";
 import { useCreateOrderMutation } from "@/features/orders/hooks/useOrders";
 import { CheckoutFormSchema, type CheckoutFormValues } from "./checkoutSchema";
 
 export function CheckoutPage() {
   const router = useRouter();
-  const { user, isAuthenticated, login } = useAuth();
+  // The route is wrapped in <ProtectedRoute>, so a user is always signed in here.
+  const { user } = useAuth();
 
   const items = useCartStore((state) => state.items);
   const updateQuantity = useCartStore((state) => state.updateQuantity);
@@ -75,10 +77,6 @@ export function CheckoutPage() {
   });
 
   const onSubmit = async () => {
-    if (!isAuthenticated) {
-      await login("mohit@fde.dev");
-    }
-
     try {
       const order = await createOrder.mutateAsync({
         idempotencyKey: crypto.randomUUID(),
@@ -139,149 +137,47 @@ export function CheckoutPage() {
             >
               Shipping & Checkout
             </h1>
-            <p className="text-sm text-slate-600">
-              {isAuthenticated
-                ? `Ordering as ${user?.email}`
-                : "You will be signed in automatically as Mohit when placing your order."}
-            </p>
+            <p className="text-sm text-slate-600">Ordering as {user?.email}</p>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label
-                htmlFor="fullName"
-                className="block text-sm font-medium text-slate-700"
-              >
-                Full Name
-              </label>
-              <input
-                id="fullName"
-                type="text"
-                aria-invalid={Boolean(errors.fullName)}
-                aria-describedby={
-                  errors.fullName ? "fullName-error" : undefined
-                }
-                {...register("fullName")}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
-              />
-              {errors.fullName && (
-                <p
-                  id="fullName-error"
-                  role="alert"
-                  className="mt-1 text-xs text-red-600"
-                >
-                  {errors.fullName.message}
-                </p>
-              )}
-            </div>
-
-            <div>
-              <label
-                htmlFor="email"
-                className="block text-sm font-medium text-slate-700"
-              >
-                Email Address
-              </label>
-              <input
-                id="email"
-                type="email"
-                aria-invalid={Boolean(errors.email)}
-                aria-describedby={errors.email ? "email-error" : undefined}
-                {...register("email")}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
-              />
-              {errors.email && (
-                <p
-                  id="email-error"
-                  role="alert"
-                  className="mt-1 text-xs text-red-600"
-                >
-                  {errors.email.message}
-                </p>
-              )}
-            </div>
-          </div>
-
-          <div>
-            <label
-              htmlFor="address"
-              className="block text-sm font-medium text-slate-700"
-            >
-              Street Address
-            </label>
-            <input
-              id="address"
-              type="text"
-              aria-invalid={Boolean(errors.address)}
-              aria-describedby={errors.address ? "address-error" : undefined}
-              {...register("address")}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+            <TextField
+              id="fullName"
+              label="Full Name"
+              error={errors.fullName?.message}
+              {...register("fullName")}
             />
-            {errors.address && (
-              <p
-                id="address-error"
-                role="alert"
-                className="mt-1 text-xs text-red-600"
-              >
-                {errors.address.message}
-              </p>
-            )}
+
+            <TextField
+              id="email"
+              label="Email Address"
+              type="email"
+              error={errors.email?.message}
+              {...register("email")}
+            />
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label
-                htmlFor="city"
-                className="block text-sm font-medium text-slate-700"
-              >
-                City
-              </label>
-              <input
-                id="city"
-                type="text"
-                aria-invalid={Boolean(errors.city)}
-                aria-describedby={errors.city ? "city-error" : undefined}
-                {...register("city")}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
-              />
-              {errors.city && (
-                <p
-                  id="city-error"
-                  role="alert"
-                  className="mt-1 text-xs text-red-600"
-                >
-                  {errors.city.message}
-                </p>
-              )}
-            </div>
+          <TextField
+            id="address"
+            label="Street Address"
+            error={errors.address?.message}
+            {...register("address")}
+          />
 
-            <div>
-              <label
-                htmlFor="postalCode"
-                className="block text-sm font-medium text-slate-700"
-              >
-                Postal Code
-              </label>
-              <input
-                id="postalCode"
-                type="text"
-                aria-invalid={Boolean(errors.postalCode)}
-                aria-describedby={
-                  errors.postalCode ? "postalCode-error" : undefined
-                }
-                {...register("postalCode")}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
-              />
-              {errors.postalCode && (
-                <p
-                  id="postalCode-error"
-                  role="alert"
-                  className="mt-1 text-xs text-red-600"
-                >
-                  {errors.postalCode.message}
-                </p>
-              )}
-            </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <TextField
+              id="city"
+              label="City"
+              error={errors.city?.message}
+              {...register("city")}
+            />
+
+            <TextField
+              id="postalCode"
+              label="Postal Code"
+              error={errors.postalCode?.message}
+              {...register("postalCode")}
+            />
           </div>
 
           {/* Field Array: Dynamic Delivery Instructions */}

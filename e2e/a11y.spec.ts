@@ -5,6 +5,7 @@
 // keyboard and screen-reader passes by a human still matter.
 import AxeBuilder from "@axe-core/playwright";
 import { test, expect, type Page } from "@playwright/test";
+import { signIn } from "./helpers";
 
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
@@ -23,12 +24,6 @@ async function expectNoViolations(page: Page) {
     targets: v.nodes.map((n) => n.target.join(" ")).slice(0, 5),
   }));
   expect(summary).toEqual([]);
-}
-
-async function signIn(page: Page) {
-  await page.goto("/login?from=%2Forders");
-  await page.getByRole("button", { name: /sign in & continue/i }).click();
-  await expect(page.getByRole("heading", { name: "My Orders" })).toBeVisible();
 }
 
 async function addMouseToCart(page: Page) {
@@ -53,6 +48,7 @@ test.describe("accessibility (axe, WCAG 2.2 AA)", () => {
     ],
     ["empty cart", "/cart", "heading:Your cart is empty"],
     ["login", "/login", "heading:Sign in required"],
+    ["checkout guard", "/checkout", "heading:Sign in required"],
     ["performance demo", "/perf-demo", "heading:Virtualisation Demo"],
     ["not found", "/does-not-exist", "heading:404"],
   ] as const) {
@@ -74,7 +70,10 @@ test.describe("accessibility (axe, WCAG 2.2 AA)", () => {
     ).toBeVisible();
     await expectNoViolations(page);
 
+    await signIn(page);
     await page.goto("/checkout");
+    await expect(page.getByLabel("Email Address")).toHaveValue("mohit@fde.dev");
+    await page.getByLabel("Email Address").fill("not-an-email");
     await page.getByRole("button", { name: /place order/i }).click();
     await expect(page.getByText("Enter a valid email address")).toBeVisible();
     await expectNoViolations(page);

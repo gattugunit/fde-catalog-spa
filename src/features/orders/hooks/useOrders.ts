@@ -4,15 +4,13 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import { apiClient } from "@/api/client";
 import { toast } from "@/components/ui/toast";
-import {
-  OrderPageSchema,
-  OrderSchema,
-  type Order,
-  type OrderPage,
-  type OrderQuery,
+import type {
+  CreateOrderRequest,
+  OrderPage,
+  OrderQuery,
 } from "@/api/contracts";
+import { ordersService } from "@/services/orders.service";
 
 // Hierarchical keys: invalidating `all` refreshes every cached page at once.
 export const orderKeys = {
@@ -21,26 +19,14 @@ export const orderKeys = {
   list: (query: OrderQuery) => [...orderKeys.lists(), query] as const,
 };
 
-export interface CreateOrderPayload {
-  total: number;
+export type CreateOrderPayload = CreateOrderRequest & {
   idempotencyKey: string;
-  items: Array<{
-    productId: string;
-    title: string;
-    quantity: number;
-    price: number;
-  }>;
-}
-
-async function fetchOrders(query: OrderQuery): Promise<OrderPage> {
-  const { data } = await apiClient.get("/orders", { params: query });
-  return OrderPageSchema.parse(data);
-}
+};
 
 export function useOrdersQuery(query: OrderQuery) {
   return useQuery({
     queryKey: orderKeys.list(query),
-    queryFn: () => fetchOrders(query),
+    queryFn: () => ordersService.list(query),
     // Keep showing the current page while the next one loads, instead of
     // flashing the loading state on every page/sort/filter change.
     placeholderData: keepPreviousData,
@@ -51,13 +37,8 @@ export function useCreateOrderMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (payload: CreateOrderPayload): Promise<Order> => {
-      const { idempotencyKey, ...body } = payload;
-      const { data } = await apiClient.post("/orders", body, {
-        headers: { "Idempotency-Key": idempotencyKey },
-      });
-      return OrderSchema.parse(data);
-    },
+    mutationFn: ({ idempotencyKey, ...body }: CreateOrderPayload) =>
+      ordersService.create(body, idempotencyKey),
     onSuccess: () => {
       // Invalidate cached orders so "My Orders" refetches fresh data automatically
       queryClient.invalidateQueries({ queryKey: orderKeys.all });
@@ -80,13 +61,7 @@ export function useCancelOrderMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (orderId: string): Promise<Order> => {
-      const { data } = await apiClient.patch(
-        `/orders/${encodeURIComponent(orderId)}`,
-        { status: "cancelled" },
-      );
-      return OrderSchema.parse(data);
-    },
+    mutationFn: ordersService.cancel,
 
     onMutate: async (orderId) => {
       // A refetch landing now would overwrite our optimistic write.
