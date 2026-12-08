@@ -233,7 +233,10 @@ export function OrdersPage() {
         </div>
       </div>
 
-      <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-xs">
+      {/* `relative` keeps absolutely positioned children (the sr-only
+          "Actions" header) inside this scroll box; without it they escape
+          the clipping and make the whole page scroll sideways on phones. */}
+      <div className="relative overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-xs">
         <table
           aria-busy={isFetching}
           className={`w-full border-collapse text-left text-sm transition-opacity ${isFetching ? "opacity-60" : ""}`}
