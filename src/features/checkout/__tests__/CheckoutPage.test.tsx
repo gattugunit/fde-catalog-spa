@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { server } from "@/test/mswServer";
 import { renderWithProviders } from "@/test/renderWithProviders";
+import { mockRouter } from "@/test/mockNavigation";
 import { useCartStore } from "@/features/cart/store/useCartStore";
 import { CheckoutPage } from "../pages/CheckoutPage";
 import type { Product } from "@/features/catalog/schemas";
@@ -75,6 +76,7 @@ describe("Checkout Module", () => {
       expect(capturedIdempotencyKey).toBeTruthy();
       expect(useCartStore.getState().items).toHaveLength(0);
     });
+    expect(mockRouter.push).toHaveBeenCalledWith("/orders");
   });
 
   it("shows an error alert and preserves cart items when the order API returns 500", async () => {
