@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm, useFieldArray } from "react-hook-form";
@@ -35,6 +36,8 @@ export function CheckoutPage() {
     register,
     control,
     handleSubmit,
+    getFieldState,
+    resetField,
     formState: { errors, isSubmitting },
   } = useForm<CheckoutFormValues>({
     resolver: zodResolver(CheckoutFormSchema),
@@ -48,6 +51,20 @@ export function CheckoutPage() {
       deliveryNotes: [],
     },
   });
+
+  // defaultValues are read once, on the first render. On a full page load
+  // that render happens before the saved session is read (hydration), so
+  // fill in the user's details when they arrive, unless the user has
+  // already typed something there.
+  useEffect(() => {
+    if (!user) return;
+    if (!getFieldState("fullName").isDirty) {
+      resetField("fullName", { defaultValue: user.name });
+    }
+    if (!getFieldState("email").isDirty) {
+      resetField("email", { defaultValue: user.email });
+    }
+  }, [user, getFieldState, resetField]);
 
   const { fields, append, remove } = useFieldArray({
     control,
