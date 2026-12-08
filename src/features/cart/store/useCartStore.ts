@@ -22,6 +22,8 @@ export const useCartStore = create<CartState>()(
 
       addItem: (product, quantity = 1) =>
         set((state) => {
+          // Never add a sold-out product (UI disables it, but guard anyway)
+          if (product.stock <= 0 || quantity <= 0) return state;
           const existing = state.items.find((i) => i.product.id === product.id);
           if (existing) {
             return {

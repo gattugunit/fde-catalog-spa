@@ -28,6 +28,8 @@ export const ProductCard = memo(function ProductCard({
   const addItem = useCartStore((state) => state.addItem);
   const updateQuantity = useCartStore((state) => state.updateQuantity);
 
+  const isSoldOut = product.stock === 0;
+
   const handleAdd = () => {
     if (onAddToCart) {
       onAddToCart(product);
@@ -53,6 +55,11 @@ export const ProductCard = memo(function ProductCard({
         <span className="absolute top-3 left-3 rounded-full bg-white px-2.5 py-0.5 text-xs font-medium text-slate-700 capitalize">
           {product.category}
         </span>
+        {isSoldOut && (
+          <span className="absolute top-3 right-3 rounded-full bg-slate-900 px-2.5 py-0.5 text-xs font-semibold text-white">
+            Sold out
+          </span>
+        )}
       </Link>
 
       <div className="flex flex-1 flex-col p-4">
@@ -81,7 +88,16 @@ export const ProductCard = memo(function ProductCard({
             ${product.price}
           </span>
 
-          {quantity === 0 ? (
+          {isSoldOut ? (
+            <button
+              type="button"
+              disabled
+              aria-label={`${product.title} is sold out`}
+              className="rounded-lg bg-slate-100 px-3 py-1.5 text-sm font-medium text-slate-600"
+            >
+              Sold out
+            </button>
+          ) : quantity === 0 ? (
             <button
               type="button"
               onClick={handleAdd}

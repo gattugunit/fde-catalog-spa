@@ -1,14 +1,17 @@
 // src/features/catalog/__tests__/CatalogPage.test.tsx
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, beforeEach } from "vitest";
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { http, HttpResponse } from "msw";
+import { http, HttpResponse, delay } from "msw";
 import { server } from "@/test/mswServer";
 import { renderWithProviders } from "@/test/renderWithProviders";
 import { useCartStore } from "@/features/cart/store/useCartStore";
 import { CatalogPage } from "@/features/catalog/CatalogPage";
+import { PRODUCTS } from "@/mocks/db";
 
-// Titles come from src/mocks/handlers.ts (MOCK_PRODUCTS)
+// A fixed four-product fixture (the first four mock products), so sorting,
+// filtering and count assertions don't change whenever the catalog grows.
+const FIXTURE = PRODUCTS.slice(0, 4);
 const KEYBOARD = "Keychron Q1 Pro Mechanical Keyboard";
 const HEADPHONES = "Sony WH-1000XM5 ANC Headphones";
 const DOCK = "CalDigit TS4 Thunderbolt 4 Dock";
@@ -41,6 +44,15 @@ function getCard(title: string) {
 }
 
 describe("CatalogPage", () => {
+  beforeEach(() => {
+    server.use(
+      http.get("*/products", async () => {
+        await delay(300); // Same delay as the default handler: loading state is observable
+        return HttpResponse.json(FIXTURE);
+      }),
+    );
+  });
+
   describe("listing", () => {
     it("renders every product returned by the API", async () => {
       renderCatalog();
@@ -293,9 +305,20 @@ describe("CatalogPage", () => {
       expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     });
 
-    it("uses the default handlers again after an override (resetHandlers)", async () => {
+    it("renders the full mock catalog, with sold-out items disabled", async () => {
+      server.resetHandlers(); // Drop the fixture: back to the default handlers
       renderCatalog();
-      expect(await findProductCards()).toHaveLength(4);
+
+      expect(await findProductCards()).toHaveLength(PRODUCTS.length);
+
+      const soldOut = PRODUCTS.filter((p) => p.stock === 0);
+      expect(soldOut.length).toBeGreaterThan(0);
+      for (const product of soldOut) {
+        const button = within(getCard(product.title)).getByRole("button", {
+          name: `${product.title} is sold out`,
+        });
+        expect(button).toBeDisabled();
+      }
     });
   });
 });

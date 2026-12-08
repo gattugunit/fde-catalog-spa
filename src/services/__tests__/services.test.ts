@@ -8,11 +8,12 @@ import { issueAccessToken } from "@/lib/tokens";
 import { productsService } from "../products.service";
 import { ordersService } from "../orders.service";
 import { authService } from "../auth.service";
+import { PRODUCTS } from "@/mocks/db";
 
 describe("services", () => {
   it("returns data that matches the contract", async () => {
     const products = await productsService.list();
-    expect(products).toHaveLength(4);
+    expect(products).toHaveLength(PRODUCTS.length);
     await expect(productsService.getById("prod-2")).resolves.toMatchObject({
       title: "Sony WH-1000XM5 ANC Headphones",
     });

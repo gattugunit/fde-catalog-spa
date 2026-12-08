@@ -5,6 +5,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useCartStore } from "@/features/cart/store/useCartStore";
 import { NotFoundError } from "@/test/mockNavigation";
+import { PRODUCTS } from "@/mocks/db";
 import ProductPage, {
   generateMetadata,
   generateStaticParams,
@@ -14,12 +15,9 @@ const params = (id: string) => ({ params: Promise.resolve({ id }) });
 
 describe("/products/[id] (SSG + Server Component)", () => {
   it("pre-renders one static page per product", async () => {
-    expect(await generateStaticParams()).toEqual([
-      { id: "prod-1" },
-      { id: "prod-2" },
-      { id: "prod-3" },
-      { id: "prod-4" },
-    ]);
+    expect(await generateStaticParams()).toEqual(
+      PRODUCTS.map((p) => ({ id: p.id })),
+    );
   });
 
   it("builds per-product SEO metadata", async () => {
@@ -76,6 +74,19 @@ describe("/products/[id] (SSG + Server Component)", () => {
 
     expect(add).toBeDisabled();
     expect(useCartStore.getState().items[0]?.quantity).toBe(5);
+  });
+
+  it("warns when stock is low", async () => {
+    render(await ProductPage(params("prod-3"))); // stock: 5
+    expect(screen.getByText("Only 5 left in stock")).toBeInTheDocument();
+  });
+
+  it("shows a sold-out product as out of stock with a disabled button", async () => {
+    const soldOut = PRODUCTS.find((p) => p.stock === 0)!;
+    render(await ProductPage(params(soldOut.id)));
+
+    expect(screen.getByText("Out of stock")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /sold out/i })).toBeDisabled();
   });
 
   it("calls notFound() for an unknown product (Next renders the 404 page)", async () => {

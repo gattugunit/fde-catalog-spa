@@ -3,6 +3,7 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { http, HttpResponse } from "msw";
 import { server } from "@/test/mswServer";
+import { PRODUCTS } from "@/mocks/db";
 import { getProductById, getProducts } from "../catalog";
 
 const BACKEND = "https://backend.example.test/v1";
@@ -25,7 +26,7 @@ describe("server catalog data access", () => {
     vi.stubEnv("API_BASE_URL", "");
     const calls = recordBackendCalls();
 
-    expect(await getProducts()).toHaveLength(4);
+    expect(await getProducts()).toHaveLength(PRODUCTS.length);
     expect(await getProductById("missing")).toBeUndefined();
     expect(calls).toHaveLength(0);
   });
@@ -37,7 +38,7 @@ describe("server catalog data access", () => {
     const products = await getProducts();
     const sony = await getProductById("prod-2");
 
-    expect(products).toHaveLength(4);
+    expect(products).toHaveLength(PRODUCTS.length);
     expect(sony?.title).toBe("Sony WH-1000XM5 ANC Headphones");
     expect(calls).toEqual([
       `${BACKEND}/products`,
