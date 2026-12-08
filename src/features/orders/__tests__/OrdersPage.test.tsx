@@ -123,17 +123,29 @@ describe("OrdersPage (server-side pagination)", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("shows an alert when the API fails", async () => {
+  it("shows a skeleton, then an error with a working Try again", async () => {
+    const user = userEvent.setup();
     server.use(
-      http.get("*/api/orders", () =>
-        HttpResponse.json({ message: "Database offline" }, { status: 503 }),
+      http.get(
+        "*/api/orders",
+        () =>
+          HttpResponse.json(
+            { message: "Database offline", code: "internal_error" },
+            { status: 503 },
+          ),
+        { once: true },
       ),
     );
     renderWithProviders(<OrdersPage />, { initialEntries: ["/orders"] });
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Failed to load orders: Database offline",
-    );
+    expect(screen.getByRole("status")).toHaveTextContent("Loading your orders");
+
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("Failed to load orders");
+    expect(alert).toHaveTextContent("Database offline");
+
+    await user.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByText(/ORD-9041/)).toBeInTheDocument();
   });
 });
 

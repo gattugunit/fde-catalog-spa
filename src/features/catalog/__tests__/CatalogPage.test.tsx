@@ -246,9 +246,8 @@ describe("CatalogPage", () => {
       renderCatalog();
 
       const alert = await screen.findByRole("alert");
-      expect(alert).toHaveTextContent(
-        "Failed to load products: Inventory service down",
-      );
+      expect(alert).toHaveTextContent("Failed to load products");
+      expect(alert).toHaveTextContent("Inventory service down");
       expect(screen.queryAllByRole("article")).toHaveLength(0);
     });
 

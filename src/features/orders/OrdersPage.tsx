@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { startTransition, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import {
   useReactTable,
   getCoreRowModel,
@@ -10,7 +11,6 @@ import {
   type SortingState,
 } from "@tanstack/react-table";
 import { ArrowUpDown, Search, ChevronLeft, ChevronRight } from "lucide-react";
-import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useDebounce } from "@/hooks/useDebounce";
 import {
   useCancelOrderMutation,
@@ -22,6 +22,8 @@ import {
   type OrderQuery,
   type OrderSortField,
 } from "@/api/contracts";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { LoadingRegion, Skeleton } from "@/components/ui/Skeleton";
 
 const columnHelper = createColumnHelper<Order>();
 
@@ -43,6 +45,13 @@ const STATUS_STYLES: Record<Order["status"], string> = {
 };
 
 const PAGE_SIZE = 5;
+
+// Code splitting within the route: most visits never cancel an order, so the
+// dialog's code is fetched on demand. Hovering or focusing a Cancel button
+// starts the download early, so it's usually ready by the time of the click.
+const loadConfirmDialog = () =>
+  import("@/components/ui/ConfirmDialog").then((m) => m.ConfirmDialog);
+const ConfirmDialog = dynamic(loadConfirmDialog);
 
 const isSortField = (id: string): id is OrderSortField =>
   (ORDER_SORT_FIELDS as readonly string[]).includes(id);
@@ -75,7 +84,8 @@ export function OrdersPage() {
   const debouncedFilter = useDebounce(filter.trim(), 300);
 
   const query = toOrderQuery(pagination, sorting, debouncedFilter);
-  const { data, isLoading, isFetching, isError, error } = useOrdersQuery(query);
+  const { data, isLoading, isFetching, isError, error, refetch } =
+    useOrdersQuery(query);
   const orders = data?.items ?? [];
 
   const cancelOrder = useCancelOrderMutation();
@@ -140,7 +150,12 @@ export function OrdersPage() {
           row.original.status === "processing" ? (
             <button
               type="button"
-              onClick={() => setOrderToCancel(row.original)}
+              onPointerEnter={() => void loadConfirmDialog()}
+              onFocus={() => void loadConfirmDialog()}
+              // A transition keeps the page on screen while the code loads
+              onClick={() =>
+                startTransition(() => setOrderToCancel(row.original))
+              }
               aria-label={`Cancel order ${row.original.id}`}
               className="rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:border-red-300 hover:bg-red-50 hover:text-red-700"
             >
@@ -175,22 +190,15 @@ export function OrdersPage() {
     setPagination((p) => ({ ...p, pageIndex: 0 })); // New results → back to page 1
   };
 
-  if (isLoading) {
-    return (
-      <div className="p-8 text-center text-sm text-slate-500">
-        Loading your order history...
-      </div>
-    );
-  }
+  if (isLoading) return <OrdersTableSkeleton />;
 
   if (isError) {
     return (
-      <div
-        role="alert"
-        className="rounded-xl border border-red-200 bg-red-50 p-6 text-red-700"
-      >
-        Failed to load orders: {error.message}
-      </div>
+      <ErrorState
+        title="Failed to load orders"
+        message={error.message}
+        onRetry={() => refetch()}
+      />
     );
   }
 
@@ -331,18 +339,42 @@ export function OrdersPage() {
         </div>
       </div>
 
-      <ConfirmDialog
-        open={orderToCancel !== null}
-        title={`Cancel order ${orderToCancel?.id ?? ""}?`}
-        description="The order hasn't shipped yet, so it can be cancelled. This can't be undone."
-        confirmLabel="Cancel order"
-        cancelLabel="Keep order"
-        onCancel={() => setOrderToCancel(null)}
-        onConfirm={() => {
-          if (orderToCancel) cancelOrder.mutate(orderToCancel.id);
-          setOrderToCancel(null);
-        }}
-      />
+      {orderToCancel && (
+        <ConfirmDialog
+          open
+          title={`Cancel order ${orderToCancel.id}?`}
+          description="The order hasn't shipped yet, so it can be cancelled. This can't be undone."
+          confirmLabel="Cancel order"
+          cancelLabel="Keep order"
+          onCancel={() => setOrderToCancel(null)}
+          onConfirm={() => {
+            cancelOrder.mutate(orderToCancel.id);
+            setOrderToCancel(null);
+          }}
+        />
+      )}
     </section>
+  );
+}
+
+function OrdersTableSkeleton() {
+  return (
+    <LoadingRegion label="Loading your orders" className="space-y-6">
+      <div className="space-y-2">
+        <Skeleton className="h-7 w-40" />
+        <Skeleton className="h-4 w-64" />
+      </div>
+      <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4">
+        {Array.from({ length: 5 }).map((_, i) => (
+          <div key={i} className="flex items-center gap-4">
+            <Skeleton className="h-4 w-20" />
+            <Skeleton className="h-4 w-32" />
+            <Skeleton className="h-4 flex-1" />
+            <Skeleton className="h-5 w-20 rounded-full" />
+            <Skeleton className="h-4 w-16" />
+          </div>
+        ))}
+      </div>
+    </LoadingRegion>
   );
 }

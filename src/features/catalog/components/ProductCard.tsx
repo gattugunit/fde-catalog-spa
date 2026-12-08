@@ -6,6 +6,7 @@ import Image from "next/image";
 import { Star, ShoppingCart, Plus, Minus } from "lucide-react";
 import type { Product } from "@/api/contracts";
 import { useCartStore } from "@/features/cart/store/useCartStore";
+import { Skeleton } from "@/components/ui/Skeleton";
 
 interface ProductCardProps {
   product: Product;
@@ -127,17 +128,14 @@ export const ProductCard = memo(function ProductCard({
 
 export function ProductCardSkeleton() {
   return (
-    <div
-      aria-hidden="true"
-      className="flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white"
-    >
-      <div className="aspect-4/3 animate-pulse bg-slate-200" />
+    <div className="flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <Skeleton className="aspect-4/3 rounded-none" />
       <div className="space-y-3 p-4">
-        <div className="h-5 w-3/4 animate-pulse rounded bg-slate-200" />
-        <div className="h-4 w-full animate-pulse rounded bg-slate-100" />
+        <Skeleton className="h-5 w-3/4" />
+        <Skeleton className="h-4 w-full" />
         <div className="flex items-center justify-between pt-3">
-          <div className="h-6 w-16 animate-pulse rounded bg-slate-200" />
-          <div className="h-8 w-20 animate-pulse rounded-lg bg-slate-200" />
+          <Skeleton className="h-6 w-16" />
+          <Skeleton className="h-8 w-20 rounded-lg" />
         </div>
       </div>
     </div>
