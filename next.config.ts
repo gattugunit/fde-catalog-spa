@@ -7,13 +7,29 @@ const isProd = process.env.NODE_ENV === "production";
 // Next's hydration uses inline scripts, hence 'unsafe-inline' for scripts; a
 // stricter nonce-based policy needs per-request rendering via proxy.ts.
 // Dev mode (HMR, React refresh) also needs eval, so the policy is prod-only.
+// Vercel injects its comments/feedback toolbar (from vercel.live) into
+// preview deployments only. VERCEL_ENV is set by Vercel at build time, so
+// production and local builds keep the strict policy below unchanged.
+const isVercelPreview = process.env.VERCEL_ENV === "preview";
+const vercelToolbar = {
+  script: ["https://vercel.live"],
+  style: ["https://vercel.live"],
+  img: ["https://vercel.live", "https://vercel.com"],
+  font: ["https://vercel.live", "https://assets.vercel.com"],
+  connect: ["https://vercel.live", "wss://ws-us3.pusher.com"],
+  frame: ["https://vercel.live"],
+};
+const allow = (key: keyof typeof vercelToolbar) =>
+  isVercelPreview ? ` ${vercelToolbar[key].join(" ")}` : "";
+
 const csp = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'",
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:", // next/image serves remote images via /_next/image
-  "font-src 'self'", // next/font self-hosts the font
-  "connect-src 'self'",
+  `script-src 'self' 'unsafe-inline'${allow("script")}`,
+  `style-src 'self' 'unsafe-inline'${allow("style")}`,
+  `img-src 'self' data: blob:${allow("img")}`, // next/image serves remote images via /_next/image
+  `font-src 'self'${allow("font")}`, // next/font self-hosts the font
+  `connect-src 'self'${allow("connect")}`,
+  `frame-src ${isVercelPreview ? vercelToolbar.frame.join(" ") : "'none'"}`,
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
