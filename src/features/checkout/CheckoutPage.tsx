@@ -14,10 +14,13 @@ import {
   PlusCircle,
   X,
 } from "lucide-react";
-import { useCartStore, selectTotalPrice } from "../cart/useCartStore";
-import { useAuth } from "../auth/AuthContext";
+import {
+  useCartStore,
+  selectTotalPrice,
+} from "@/features/cart/store/useCartStore";
+import { useAuth } from "@/features/auth/AuthContext";
 import { toast } from "@/components/ui/toast";
-import { useCreateOrderMutation } from "../orders/api";
+import { useCreateOrderMutation } from "@/features/orders/hooks/useOrders";
 import { CheckoutFormSchema, type CheckoutFormValues } from "./checkoutSchema";
 
 export function CheckoutPage() {

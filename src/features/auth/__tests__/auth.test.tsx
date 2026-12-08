@@ -4,8 +4,8 @@ import userEvent from "@testing-library/user-event";
 import { renderWithProviders } from "@/test/renderWithProviders";
 import { mockRouter } from "@/test/mockNavigation";
 import { SESSION_KEY, saveTestSession } from "@/test/session";
-import { LoginPage, safeRedirect } from "../LoginPage";
-import { ProtectedRoute } from "../ProtectedRoute";
+import { LoginPage, safeRedirect } from "@/features/auth/LoginPage";
+import { ProtectedRoute } from "@/features/auth/ProtectedRoute";
 
 const saveSession = () => void saveTestSession();
 

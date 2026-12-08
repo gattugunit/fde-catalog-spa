@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { apiClient } from "../../api/client";
-import { ProductListSchema, type Product } from "./schemas";
+import { apiClient } from "@/api/client";
+import { ProductListSchema, type Product } from "@/api/contracts";
 
 // Centralized query keys prevent typo bugs when invalidating cache later
 export const catalogKeys = {

@@ -2,12 +2,15 @@
 
 import { useState, useMemo } from "react";
 import { Search } from "lucide-react";
-import { useProductsQuery } from "./api";
-import type { Product } from "./schemas";
-import { ProductCard, ProductCardSkeleton } from "./ProductCard";
-import { CategorySchema, type Category } from "./schemas";
-import { useDebounce } from "../../hooks/useDebounce";
-import { useCartStore } from "../cart/useCartStore";
+import { useProductsQuery } from "@/features/catalog/hooks/useProductsQuery";
+import type { Product } from "@/api/contracts";
+import {
+  ProductCard,
+  ProductCardSkeleton,
+} from "@/features/catalog/components/ProductCard";
+import { CategorySchema, type Category } from "@/api/contracts";
+import { useDebounce } from "@/hooks/useDebounce";
+import { useCartStore } from "@/features/cart/store/useCartStore";
 
 const CATEGORIES: Array<"all" | Category> = ["all", ...CategorySchema.options];
 

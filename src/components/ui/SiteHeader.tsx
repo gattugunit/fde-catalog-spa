@@ -4,7 +4,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Package, ShoppingBag, UserCheck, LogIn, LogOut } from "lucide-react";
 import { useAuth } from "@/features/auth/AuthContext";
-import { useCartStore, selectTotalCount } from "@/features/cart/useCartStore";
+import {
+  useCartStore,
+  selectTotalCount,
+} from "@/features/cart/store/useCartStore";
 
 const NAV = [
   { href: "/", label: "Catalog", exact: true },

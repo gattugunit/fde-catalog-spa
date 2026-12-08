@@ -1,8 +1,8 @@
 "use client";
 
 import { ShoppingCart } from "lucide-react";
-import type { Product } from "./schemas";
-import { useCartStore } from "../cart/useCartStore";
+import type { Product } from "@/api/contracts";
+import { useCartStore } from "@/features/cart/store/useCartStore";
 
 /**
  * A "client island": the product page is a Server Component (zero JS for the

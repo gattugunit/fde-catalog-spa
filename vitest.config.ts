@@ -29,13 +29,7 @@ export default defineConfig({
         "src/hooks/**/*.{ts,tsx}",
         "src/app/(shop)/products/**/*.{ts,tsx}",
       ],
-      exclude: [
-        "**/*.d.ts",
-        "**/types/**",
-        "**/*.test.{ts,tsx}",
-        "**/store/useCartStore.ts",
-        "**/pages/CheckoutPage.tsx",
-      ],
+      exclude: ["**/*.d.ts", "**/types/**", "**/*.test.{ts,tsx}"],
       thresholds: {
         lines: 80,
         functions: 80,

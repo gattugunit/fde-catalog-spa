@@ -1,6 +1,6 @@
 // GET/POST /api/orders — requires a Bearer token, like a real protected API.
 import { z } from "zod";
-import { OrderQuerySchema, OrderSchema } from "@/features/catalog/schemas";
+import { OrderQuerySchema, OrderSchema } from "@/api/contracts";
 import { createOrder, queryOrders } from "@/data/catalog";
 import { requireAuth } from "@/lib/apiAuth";
 

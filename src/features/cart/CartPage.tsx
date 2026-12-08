@@ -2,7 +2,10 @@
 
 import Link from "next/link";
 import { Minus, Plus, Trash2, ShoppingBag, ArrowLeft } from "lucide-react";
-import { useCartStore, selectTotalPrice } from "../useCartStore";
+import {
+  useCartStore,
+  selectTotalPrice,
+} from "@/features/cart/store/useCartStore";
 
 export function CartPage() {
   const items = useCartStore((state) => state.items);

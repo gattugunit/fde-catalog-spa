@@ -3,9 +3,12 @@
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { useCartStore } from "@/features/cart/useCartStore";
+import { useCartStore } from "@/features/cart/store/useCartStore";
 import { NotFoundError } from "@/test/mockNavigation";
-import ProductPage, { generateMetadata, generateStaticParams } from "../page";
+import ProductPage, {
+  generateMetadata,
+  generateStaticParams,
+} from "@/app/(shop)/products/[id]/page";
 
 const params = (id: string) => ({ params: Promise.resolve({ id }) });
 

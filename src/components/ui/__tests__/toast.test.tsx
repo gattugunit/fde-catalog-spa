@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { Toaster } from "../Toaster";
-import { SUCCESS_TOAST_MS, toast } from "../toast";
+import { Toaster } from "@/components/ui/Toaster";
+import { SUCCESS_TOAST_MS, toast } from "@/components/ui/toast";
 
 describe("toasts", () => {
   afterEach(() => vi.useRealTimers());

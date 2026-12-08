@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowLeft, Star, CheckCircle2 } from "lucide-react";
-import type { Product } from "./schemas";
+import type { Product } from "@/api/contracts";
 import { AddToCartButton } from "./AddToCartButton";
 
 export function ProductDetail({ product }: { product: Product }) {

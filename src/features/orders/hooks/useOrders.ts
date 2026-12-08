@@ -4,7 +4,7 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import { apiClient } from "../../api/client";
+import { apiClient } from "@/api/client";
 import { toast } from "@/components/ui/toast";
 import {
   OrderPageSchema,
@@ -12,7 +12,7 @@ import {
   type Order,
   type OrderPage,
   type OrderQuery,
-} from "../catalog/schemas";
+} from "@/api/contracts";
 
 // Hierarchical keys: invalidating `all` refreshes every cached page at once.
 export const orderKeys = {

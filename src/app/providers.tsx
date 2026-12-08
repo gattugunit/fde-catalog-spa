@@ -5,7 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { Toaster } from "@/components/ui/Toaster";
 import { AuthProvider } from "@/features/auth/AuthContext";
-import { useCartStore } from "@/features/cart/useCartStore";
+import { useCartStore } from "@/features/cart/store/useCartStore";
 
 /**
  * Everything that needs React context or browser APIs, gathered in one

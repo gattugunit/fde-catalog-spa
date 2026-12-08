@@ -1,6 +1,6 @@
 // PATCH /api/orders/:id  body: { "status": "cancelled" }
 import { z } from "zod";
-import { OrderPatchSchema } from "@/features/catalog/schemas";
+import { OrderPatchSchema } from "@/api/contracts";
 import { cancelOrder } from "@/data/catalog";
 import { requireAuth } from "@/lib/apiAuth";
 

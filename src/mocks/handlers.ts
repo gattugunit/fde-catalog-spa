@@ -3,7 +3,7 @@
 // Next.js Route Handlers in src/app/api/** and read the same data module, so
 // tests and the running app always agree on what the API returns.
 import { http, HttpResponse, delay } from "msw";
-import { OrderQuerySchema, type Order } from "@/features/catalog/schemas";
+import { OrderQuerySchema, type Order } from "@/api/contracts";
 import {
   MOCK_USER,
   PRODUCTS,

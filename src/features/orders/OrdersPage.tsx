@@ -11,14 +11,17 @@ import {
 } from "@tanstack/react-table";
 import { ArrowUpDown, Search, ChevronLeft, ChevronRight } from "lucide-react";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import { useDebounce } from "../../hooks/useDebounce";
-import { useCancelOrderMutation, useOrdersQuery } from "./api";
+import { useDebounce } from "@/hooks/useDebounce";
+import {
+  useCancelOrderMutation,
+  useOrdersQuery,
+} from "@/features/orders/hooks/useOrders";
 import {
   ORDER_SORT_FIELDS,
   type Order,
   type OrderQuery,
   type OrderSortField,
-} from "../catalog/schemas";
+} from "@/api/contracts";
 
 const columnHelper = createColumnHelper<Order>();
 

@@ -2,7 +2,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getProductById, getProducts } from "@/data/catalog";
-import { ProductDetail } from "@/features/catalog/ProductDetail";
+import { ProductDetail } from "@/features/catalog/components/ProductDetail";
 
 type Props = { params: Promise<{ id: string }> };
 

@@ -6,8 +6,8 @@
  * Navigate to /perf-demo in dev to verify virtualisation is working.
  */
 import { useMemo } from "react";
-import { VirtualCatalogList } from "../catalog/VirtualCatalogList";
-import type { Product } from "../catalog/schemas";
+import { VirtualCatalogList } from "@/features/catalog/components/VirtualCatalogList";
+import type { Product } from "@/api/contracts";
 
 const CATEGORIES = [
   "electronics",

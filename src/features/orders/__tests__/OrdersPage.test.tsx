@@ -8,7 +8,7 @@ import { renderWithProviders } from "@/test/renderWithProviders";
 import { createOrder } from "@/data/catalog";
 import { Toaster } from "@/components/ui/Toaster";
 import { readSavedSession, saveTestSession } from "@/test/session";
-import { OrdersPage } from "../OrdersPage";
+import { OrdersPage } from "@/features/orders/OrdersPage";
 
 /** Adds `count` orders on top of the seed order ORD-9041 (oldest). */
 function seedExtraOrders(count: number) {

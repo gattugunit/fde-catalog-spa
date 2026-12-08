@@ -7,9 +7,9 @@ import {
   useCartStore,
   selectTotalCount,
   selectTotalPrice,
-} from "../store/useCartStore";
-import { CartPage } from "../pages/CartPage";
-import type { Product } from "@/features/catalog/schemas";
+} from "@/features/cart/store/useCartStore";
+import { CartPage } from "@/features/cart/CartPage";
+import type { Product } from "@/api/contracts";
 
 const sampleProduct: Product = {
   id: "prod-1",

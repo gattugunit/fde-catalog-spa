@@ -5,8 +5,8 @@ import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { server } from "@/test/mswServer";
 import { renderWithProviders } from "@/test/renderWithProviders";
-import { useCartStore } from "@/features/cart/useCartStore";
-import { CatalogPage } from "../CatalogPage";
+import { useCartStore } from "@/features/cart/store/useCartStore";
+import { CatalogPage } from "@/features/catalog/CatalogPage";
 
 // Titles come from src/mocks/handlers.ts (MOCK_PRODUCTS)
 const KEYBOARD = "Keychron Q1 Pro Mechanical Keyboard";

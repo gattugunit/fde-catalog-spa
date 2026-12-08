@@ -8,12 +8,8 @@ import {
   useCallback,
   type ReactNode,
 } from "react";
-import {
-  apiClient,
-  onAccessTokenRefreshed,
-  setAuthToken,
-} from "../../api/client";
-import { useIsHydrated, useLocalStorage } from "../../hooks/useLocalStorage";
+import { apiClient, onAccessTokenRefreshed, setAuthToken } from "@/api/client";
+import { useIsHydrated, useLocalStorage } from "@/hooks/useLocalStorage";
 
 export interface User {
   id: string;

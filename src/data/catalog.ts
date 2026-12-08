@@ -3,12 +3,7 @@
 //   - Next.js Route Handlers (src/app/api/**)        → the "real" API in dev/prod
 //   - Server Components (home + product pages, SSG)  → read directly, no HTTP hop
 //   - MSW handlers (src/mocks/handlers.ts)           → the API inside Vitest
-import type {
-  Order,
-  OrderPage,
-  OrderQuery,
-  Product,
-} from "@/features/catalog/schemas";
+import type { Order, OrderPage, OrderQuery, Product } from "@/api/contracts";
 
 export const PRODUCTS: Product[] = [
   {

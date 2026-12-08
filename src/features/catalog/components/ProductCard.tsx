@@ -4,8 +4,8 @@ import { memo } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Star, ShoppingCart, Plus, Minus } from "lucide-react";
-import type { Product } from "./schemas";
-import { useCartStore } from "../cart/useCartStore";
+import type { Product } from "@/api/contracts";
+import { useCartStore } from "@/features/cart/store/useCartStore";
 
 interface ProductCardProps {
   product: Product;
