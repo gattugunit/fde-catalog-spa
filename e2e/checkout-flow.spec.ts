@@ -1,11 +1,12 @@
 // e2e/checkout-flow.spec.ts
 //
-// Critical user journey against the real app (Vite dev server + MSW browser
-// worker). Each test gets a fresh browser context, so localStorage (auth
-// session, persisted cart) and the in-page MSW order list start clean.
+// Critical user journey against the real app: `next dev` locally, the
+// production build in CI, or a deployed URL via PLAYWRIGHT_BASE_URL. The mock
+// API is served by Next Route Handlers. Each test gets a fresh browser
+// context, so localStorage (auth session, persisted cart) starts clean.
 import { test, expect, type Page } from "@playwright/test";
 
-const MOUSE = "Logitech MX Master 3S"; // $99, from src/mocks/handlers.ts
+const MOUSE = "Logitech MX Master 3S"; // $99, from src/data/catalog.ts
 
 function cartLink(page: Page) {
   return page.getByRole("link", { name: "Shopping cart" });

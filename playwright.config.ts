@@ -10,7 +10,15 @@ const remoteURL = process.env.PLAYWRIGHT_BASE_URL;
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
-  retries: isCI ? 2 : 0,
+  // A shared remote deployment is tested one browser at a time: parallel runs
+  // make Vercel start several serverless instances, and the demo's in-memory
+  // order store is per instance (see README, Known limitations).
+  workers: remoteURL ? 1 : undefined,
+  // Remote runs cross the public internet and can hit a stalled request;
+  // retry like CI does. Traces are kept for any retried test.
+  retries: isCI || remoteURL ? 2 : 0,
+  // Allow for network latency and serverless cold starts when remote.
+  expect: { timeout: remoteURL ? 15_000 : 5_000 },
   reporter: "html",
   use: {
     baseURL: remoteURL ?? `http://localhost:${PORT}`,
