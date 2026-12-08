@@ -2,7 +2,13 @@
 // src/app/(shop)/products/[id]/page.tsx. No hooks, no event handlers here.
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowLeft, Star, CheckCircle2 } from "lucide-react";
+import {
+  ArrowLeft,
+  Star,
+  CheckCircle2,
+  XCircle,
+  AlertTriangle,
+} from "lucide-react";
 import type { Product } from "@/api/contracts";
 import { AddToCartButton } from "./AddToCartButton";
 
@@ -55,15 +61,41 @@ export function ProductDetail({ product }: { product: Product }) {
               {product.description}
             </p>
 
-            <div className="flex items-center gap-2 text-sm text-emerald-700">
-              <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-              <span>In stock ({product.stock} units ready to ship)</span>
-            </div>
+            <StockStatus stock={product.stock} />
           </div>
 
           <AddToCartButton product={product} />
         </div>
       </div>
+    </div>
+  );
+}
+
+/** At or below this many units, show "Only N left". */
+const LOW_STOCK = 5;
+
+/** Stock line: sold out, low stock (creates urgency honestly), or in stock. */
+function StockStatus({ stock }: { stock: number }) {
+  if (stock === 0) {
+    return (
+      <div className="flex items-center gap-2 text-sm font-medium text-red-700">
+        <XCircle className="h-4 w-4" aria-hidden="true" />
+        <span>Out of stock</span>
+      </div>
+    );
+  }
+  if (stock <= LOW_STOCK) {
+    return (
+      <div className="flex items-center gap-2 text-sm font-medium text-amber-800">
+        <AlertTriangle className="h-4 w-4" aria-hidden="true" />
+        <span>Only {stock} left in stock</span>
+      </div>
+    );
+  }
+  return (
+    <div className="flex items-center gap-2 text-sm text-emerald-700">
+      <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+      <span>In stock ({stock} units ready to ship)</span>
     </div>
   );
 }

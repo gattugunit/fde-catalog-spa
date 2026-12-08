@@ -54,7 +54,7 @@ test("happy path: sign in, add to cart, check out, see the order in history", as
     await expect(
       page.getByRole("heading", { name: /fde gear & hardware catalog/i }),
     ).toBeVisible();
-    await expect(page.getByRole("article")).toHaveCount(4);
+    await expect(page.getByRole("article")).toHaveCount(32);
 
     await page
       .getByRole("searchbox", { name: /search products/i })
