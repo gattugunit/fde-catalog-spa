@@ -1,11 +1,22 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { Toaster } from "@/components/ui/Toaster";
 import { AuthProvider } from "@/features/auth/AuthContext";
-import { useCartStore } from "@/features/cart/useCartStore";
+import { useCartStore } from "@/features/cart/store/useCartStore";
+
+// Developer tool: only in `next dev`, and loaded as its own chunk so it never
+// weighs down the app code. In production builds this is a no-op component.
+const ReactQueryDevtools =
+  process.env.NODE_ENV === "development"
+    ? dynamic(() =>
+        import("@tanstack/react-query-devtools").then(
+          (m) => m.ReactQueryDevtools,
+        ),
+      )
+    : () => null;
 
 /**
  * Everything that needs React context or browser APIs, gathered in one

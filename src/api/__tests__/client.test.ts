@@ -10,7 +10,7 @@ import {
   apiClient,
   onAccessTokenRefreshed,
   setAuthToken,
-} from "../client";
+} from "@/api/client";
 
 function countRequests(path: string) {
   const urls: string[] = [];

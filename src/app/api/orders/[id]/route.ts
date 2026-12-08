@@ -1,8 +1,8 @@
 // PATCH /api/orders/:id  body: { "status": "cancelled" }
-import { z } from "zod";
-import { OrderPatchSchema } from "@/features/catalog/schemas";
-import { cancelOrder } from "@/data/catalog";
+import { OrderPatchSchema } from "@/api/contracts";
+import { cancelOrder } from "@/mocks/db";
 import { requireAuth } from "@/lib/apiAuth";
+import { apiError, readJson, validationError } from "@/lib/apiResponse";
 
 export const dynamic = "force-dynamic";
 
@@ -13,21 +13,17 @@ export async function PATCH(
   const denied = requireAuth(request);
   if (denied) return denied;
 
-  const parsed = OrderPatchSchema.safeParse(await request.json());
-  if (!parsed.success) {
-    return Response.json(
-      { message: "Invalid update", issues: z.treeifyError(parsed.error) },
-      { status: 400 },
-    );
-  }
+  const parsed = OrderPatchSchema.safeParse(await readJson(request));
+  if (!parsed.success) return validationError("Invalid update", parsed.error);
 
   const { id } = await params;
   const result = cancelOrder(id);
   if (!result.ok) {
     // 404: no such order. 409 Conflict: it exists but has already shipped.
-    return Response.json(
-      { message: result.message },
-      { status: result.status },
+    return apiError(
+      result.status,
+      result.status === 404 ? "not_found" : "conflict",
+      result.message,
     );
   }
   return Response.json(result.order);

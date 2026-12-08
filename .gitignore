@@ -36,3 +36,9 @@ out
 next-env.d.ts
 *.tsbuildinfo
 .vercel
+
+# Environment files: .env.development, .env.production and .env.example are
+# committed (no secrets in them). Secrets and personal overrides go in
+# .env*.local, which is never committed.
+.env
+.env*.local

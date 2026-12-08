@@ -1,8 +1,8 @@
 // "/products/:id" — statically generated (SSG) at build time, refreshed by ISR.
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getProductById, getProducts } from "@/data/catalog";
-import { ProductDetail } from "@/features/catalog/ProductDetail";
+import { getProductById, getProducts } from "@/server/catalog";
+import { ProductDetail } from "@/features/catalog/components/ProductDetail";
 
 type Props = { params: Promise<{ id: string }> };
 

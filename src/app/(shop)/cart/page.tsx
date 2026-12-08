@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CartPage } from "@/features/cart/pages/CartPage";
+import { CartPage } from "@/features/cart/CartPage";
 
 export const metadata: Metadata = { title: "Your Cart" };
 

@@ -5,10 +5,10 @@ import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { server } from "@/test/mswServer";
 import { renderWithProviders } from "@/test/renderWithProviders";
-import { createOrder } from "@/data/catalog";
+import { createOrder } from "@/mocks/db";
 import { Toaster } from "@/components/ui/Toaster";
 import { readSavedSession, saveTestSession } from "@/test/session";
-import { OrdersPage } from "../OrdersPage";
+import { OrdersPage } from "@/features/orders/OrdersPage";
 
 /** Adds `count` orders on top of the seed order ORD-9041 (oldest). */
 function seedExtraOrders(count: number) {
@@ -123,17 +123,29 @@ describe("OrdersPage (server-side pagination)", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("shows an alert when the API fails", async () => {
+  it("shows a skeleton, then an error with a working Try again", async () => {
+    const user = userEvent.setup();
     server.use(
-      http.get("*/api/orders", () =>
-        HttpResponse.json({ message: "Database offline" }, { status: 503 }),
+      http.get(
+        "*/api/orders",
+        () =>
+          HttpResponse.json(
+            { message: "Database offline", code: "internal_error" },
+            { status: 503 },
+          ),
+        { once: true },
       ),
     );
     renderWithProviders(<OrdersPage />, { initialEntries: ["/orders"] });
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Failed to load orders: Database offline",
-    );
+    expect(screen.getByRole("status")).toHaveTextContent("Loading your orders");
+
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("Failed to load orders");
+    expect(alert).toHaveTextContent("Database offline");
+
+    await user.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByText(/ORD-9041/)).toBeInTheDocument();
   });
 });
 

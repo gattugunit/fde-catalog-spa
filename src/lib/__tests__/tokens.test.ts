@@ -6,8 +6,8 @@ import {
   issueAccessToken,
   issueRefreshToken,
   verifyAccessToken,
-} from "../tokens";
-import { requireAuth } from "../apiAuth";
+} from "@/lib/tokens";
+import { requireAuth } from "@/lib/apiAuth";
 
 const withAuth = (value?: string) =>
   new Request("http://x/api/orders", {

@@ -1,5 +1,6 @@
 // GET /api/products/:id
-import { getProductById } from "@/data/catalog";
+import { getProductById } from "@/mocks/db";
+import { apiError } from "@/lib/apiResponse";
 
 export async function GET(
   _request: Request,
@@ -7,8 +8,6 @@ export async function GET(
 ) {
   const { id } = await params;
   const product = await getProductById(id);
-  if (!product) {
-    return Response.json({ message: "Product not found" }, { status: 404 });
-  }
+  if (!product) return apiError(404, "not_found", "Product not found");
   return Response.json(product);
 }

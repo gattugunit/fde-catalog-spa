@@ -1,4 +1,4 @@
-import { MOCK_USER } from "@/data/catalog";
+import { MOCK_USER } from "@/mocks/db";
 import { issueAccessToken } from "@/lib/tokens";
 
 export const SESSION_KEY = "fde_auth_session";

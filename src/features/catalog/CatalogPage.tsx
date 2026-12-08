@@ -2,12 +2,17 @@
 
 import { useState, useMemo } from "react";
 import { Search } from "lucide-react";
-import { useProductsQuery } from "./api";
-import type { Product } from "./schemas";
-import { ProductCard, ProductCardSkeleton } from "./ProductCard";
-import { CategorySchema, type Category } from "./schemas";
-import { useDebounce } from "../../hooks/useDebounce";
-import { useCartStore } from "../cart/useCartStore";
+import { useProductsQuery } from "@/features/catalog/hooks/useProductsQuery";
+import type { Product } from "@/api/contracts";
+import {
+  ProductCard,
+  ProductCardSkeleton,
+} from "@/features/catalog/components/ProductCard";
+import { CategorySchema, type Category } from "@/api/contracts";
+import { useDebounce } from "@/hooks/useDebounce";
+import { useCartStore } from "@/features/cart/store/useCartStore";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { LoadingRegion } from "@/components/ui/Skeleton";
 
 const CATEGORIES: Array<"all" | Category> = ["all", ...CategorySchema.options];
 
@@ -142,30 +147,23 @@ export function CatalogPage({ initialProducts }: CatalogPageProps = {}) {
 
       {/* State 1: Loading Skeletons */}
       {isLoading && (
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <LoadingRegion
+          label="Loading products"
+          className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
+        >
           {Array.from({ length: 6 }).map((_, idx) => (
             <ProductCardSkeleton key={idx} />
           ))}
-        </div>
+        </LoadingRegion>
       )}
 
       {/* State 2: Error State with Retry */}
       {isError && (
-        <div
-          role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 p-6 text-center"
-        >
-          <p className="font-medium text-red-800">
-            Failed to load products: {error.message}
-          </p>
-          <button
-            type="button"
-            onClick={() => refetch()}
-            className="mt-3 rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700"
-          >
-            Try Again
-          </button>
-        </div>
+        <ErrorState
+          title="Failed to load products"
+          message={error.message}
+          onRetry={() => refetch()}
+        />
       )}
 
       {/* State 3: Empty Filter Result */}

@@ -1,8 +1,8 @@
 // Custom hooks tested in isolation with renderHook (no component needed).
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { act, renderHook } from "@testing-library/react";
-import { useDebounce } from "../useDebounce";
-import { useIsHydrated, useLocalStorage } from "../useLocalStorage";
+import { useDebounce } from "@/hooks/useDebounce";
+import { useIsHydrated, useLocalStorage } from "@/hooks/useLocalStorage";
 
 describe("useDebounce", () => {
   afterEach(() => vi.useRealTimers());

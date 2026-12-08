@@ -7,8 +7,8 @@ import { server } from "@/test/mswServer";
 import { renderWithProviders } from "@/test/renderWithProviders";
 import { mockRouter } from "@/test/mockNavigation";
 import { useCartStore } from "@/features/cart/store/useCartStore";
-import { CheckoutPage } from "../pages/CheckoutPage";
-import type { Product } from "@/features/catalog/schemas";
+import { CheckoutPage } from "@/features/checkout/CheckoutPage";
+import type { Product } from "@/api/contracts";
 
 const mockProduct: Product = {
   id: "prod-1",

@@ -22,13 +22,18 @@ const vercelToolbar = {
 const allow = (key: keyof typeof vercelToolbar) =>
   isVercelPreview ? ` ${vercelToolbar[key].join(" ")}` : "";
 
+// When the browser talks to a backend on another origin, allow requests to it.
+// A relative base URL (the built-in mock API at /api) is already 'self'.
+const apiBase = process.env.NEXT_PUBLIC_API_BASE_URL ?? "";
+const apiOrigin = URL.canParse(apiBase) ? ` ${new URL(apiBase).origin}` : "";
+
 const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${allow("script")}`,
   `style-src 'self' 'unsafe-inline'${allow("style")}`,
   `img-src 'self' data: blob:${allow("img")}`, // next/image serves remote images via /_next/image
   `font-src 'self'${allow("font")}`, // next/font self-hosts the font
-  `connect-src 'self'${allow("connect")}`,
+  `connect-src 'self'${apiOrigin}${allow("connect")}`,
   `frame-src ${isVercelPreview ? vercelToolbar.frame.join(" ") : "'none'"}`,
   "object-src 'none'",
   "base-uri 'self'",
