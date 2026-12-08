@@ -34,8 +34,13 @@ test("happy path: sign in, add to cart, check out, see the order in history", as
     await expect(
       page.getByRole("heading", { name: "My Orders" }),
     ).toBeVisible();
-    // Seeded history has exactly one order
+    // The seeded order exists. Use the table filter rather than assuming it
+    // is on page 1: on a long-lived deployment (e.g. a Vercel preview) the
+    // in-memory store keeps orders from earlier runs.
+    const filter = page.getByRole("searchbox", { name: "Filter orders" });
+    await filter.fill("ORD-9041");
     await expect(page.getByRole("row", { name: /ORD-9041/ })).toBeVisible();
+    await filter.clear();
     await expect(page.getByRole("button", { name: "Logout" })).toBeVisible();
   });
 
@@ -104,13 +109,13 @@ test("happy path: sign in, add to cart, check out, see the order in history", as
   await test.step("order confirmation: new order appears, cart is cleared", async () => {
     await expect(page).toHaveURL(/\/orders$/);
 
-    const newOrder = page.getByRole("row", {
-      name: new RegExp(`${MOUSE} \\(x2\\)`),
-    });
-    await expect(newOrder).toBeVisible();
-    await expect(newOrder).toContainText("processing");
-    await expect(newOrder).toContainText("$198.00");
-    await expect(page.getByRole("row", { name: /ORD-9041/ })).toBeVisible();
+    // New orders are listed first (row 0 is the header). Checking the first
+    // data row, not "any matching row", keeps this correct when earlier runs
+    // have left identical orders behind.
+    const newest = page.getByRole("table").getByRole("row").nth(1);
+    await expect(newest).toContainText(`${MOUSE} (x2)`);
+    await expect(newest).toContainText("processing");
+    await expect(newest).toContainText("$198.00");
 
     await expect(cartLink(page)).toContainText("Cart (0)");
   });
