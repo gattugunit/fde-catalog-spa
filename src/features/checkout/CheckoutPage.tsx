@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm, useFieldArray } from "react-hook-form";
@@ -15,6 +16,7 @@ import {
 } from "lucide-react";
 import { useCartStore, selectTotalPrice } from "../cart/useCartStore";
 import { useAuth } from "../auth/AuthContext";
+import { toast } from "@/components/ui/toast";
 import { useCreateOrderMutation } from "../orders/api";
 import { CheckoutFormSchema, type CheckoutFormValues } from "./checkoutSchema";
 
@@ -34,6 +36,8 @@ export function CheckoutPage() {
     register,
     control,
     handleSubmit,
+    getFieldState,
+    resetField,
     formState: { errors, isSubmitting },
   } = useForm<CheckoutFormValues>({
     resolver: zodResolver(CheckoutFormSchema),
@@ -48,6 +52,20 @@ export function CheckoutPage() {
     },
   });
 
+  // defaultValues are read once, on the first render. On a full page load
+  // that render happens before the saved session is read (hydration), so
+  // fill in the user's details when they arrive, unless the user has
+  // already typed something there.
+  useEffect(() => {
+    if (!user) return;
+    if (!getFieldState("fullName").isDirty) {
+      resetField("fullName", { defaultValue: user.name });
+    }
+    if (!getFieldState("email").isDirty) {
+      resetField("email", { defaultValue: user.email });
+    }
+  }, [user, getFieldState, resetField]);
+
   const { fields, append, remove } = useFieldArray({
     control,
     name: "deliveryNotes",
@@ -59,7 +77,7 @@ export function CheckoutPage() {
     }
 
     try {
-      await createOrder.mutateAsync({
+      const order = await createOrder.mutateAsync({
         idempotencyKey: crypto.randomUUID(),
         total: totalPrice,
         items: items.map((item) => ({
@@ -71,6 +89,7 @@ export function CheckoutPage() {
       });
 
       clearCart();
+      toast.success(`Order ${order.id} placed`);
       router.push("/orders");
     } catch {
       // Error is surfaced via createOrder.isError — no rethrow needed

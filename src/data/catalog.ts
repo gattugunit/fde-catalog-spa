@@ -3,7 +3,12 @@
 //   - Next.js Route Handlers (src/app/api/**)        → the "real" API in dev/prod
 //   - Server Components (home + product pages, SSG)  → read directly, no HTTP hop
 //   - MSW handlers (src/mocks/handlers.ts)           → the API inside Vitest
-import type { Order, Product } from "@/features/catalog/schemas";
+import type {
+  Order,
+  OrderPage,
+  OrderQuery,
+  Product,
+} from "@/features/catalog/schemas";
 
 export const PRODUCTS: Product[] = [
   {
@@ -92,8 +97,42 @@ const SEED_ORDERS: Order[] = [
 // answers the next GET. A real app would use a database here.
 let orders: Order[] = structuredClone(SEED_ORDERS);
 
-export function listOrders(): Order[] {
-  return orders;
+/**
+ * Filter, sort and slice on the "server" so the browser only ever downloads
+ * one page. A real backend would do this in SQL (WHERE / ORDER BY / LIMIT
+ * OFFSET); the shape of the response is what matters to the client.
+ */
+export function queryOrders({
+  page,
+  pageSize,
+  q,
+  sort,
+  dir,
+}: OrderQuery): OrderPage {
+  const needle = q.toLowerCase();
+  const matches = needle
+    ? orders.filter(
+        (o) =>
+          o.id.toLowerCase().includes(needle) ||
+          o.items.some((i) => i.title.toLowerCase().includes(needle)),
+      )
+    : orders;
+
+  const sign = dir === "asc" ? 1 : -1;
+  // Array.prototype.sort is stable, so equal keys keep newest-first order.
+  const sorted = [...matches].sort((a, b) => {
+    const x = a[sort];
+    const y = b[sort];
+    return (x < y ? -1 : x > y ? 1 : 0) * sign;
+  });
+
+  const start = (page - 1) * pageSize;
+  return {
+    items: sorted.slice(start, start + pageSize),
+    page,
+    pageSize,
+    total: matches.length,
+  };
 }
 
 export function createOrder(input: Pick<Order, "items" | "total">): Order {
@@ -107,10 +146,29 @@ export function createOrder(input: Pick<Order, "items" | "total">): Order {
   return order;
 }
 
+export type CancelResult =
+  | { ok: true; order: Order }
+  | { ok: false; status: 404 | 409; message: string };
+
+/** Only orders that haven't shipped yet can be cancelled. */
+export function cancelOrder(id: string): CancelResult {
+  const existing = orders.find((o) => o.id === id);
+  if (!existing) return { ok: false, status: 404, message: "Order not found" };
+  if (existing.status !== "processing") {
+    return {
+      ok: false,
+      status: 409,
+      message: `Order is already ${existing.status}`,
+    };
+  }
+  const order: Order = { ...existing, status: "cancelled" };
+  orders = orders.map((o) => (o.id === id ? order : o));
+  return { ok: true, order };
+}
+
 /** Test helper: restore the seed data between tests. */
 export function resetOrders() {
   orders = structuredClone(SEED_ORDERS);
 }
 
-export const MOCK_TOKEN = "mock-jwt-token-fde-2026";
 export const MOCK_USER = { id: "u-1", name: "Mohit", email: "mohit@fde.dev" };

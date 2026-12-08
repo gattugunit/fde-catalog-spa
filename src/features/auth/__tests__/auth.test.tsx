@@ -3,18 +3,11 @@ import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithProviders } from "@/test/renderWithProviders";
 import { mockRouter } from "@/test/mockNavigation";
+import { SESSION_KEY, saveTestSession } from "@/test/session";
 import { LoginPage, safeRedirect } from "../LoginPage";
 import { ProtectedRoute } from "../ProtectedRoute";
 
-const SESSION_KEY = "fde_auth_session";
-const saveSession = () =>
-  localStorage.setItem(
-    SESSION_KEY,
-    JSON.stringify({
-      token: "t-1",
-      user: { id: "u-1", name: "Mohit", email: "mohit@fde.dev" },
-    }),
-  );
+const saveSession = () => void saveTestSession();
 
 describe("safeRedirect (open-redirect protection)", () => {
   it.each([
@@ -46,7 +39,10 @@ describe("LoginPage", () => {
       expect(mockRouter.replace).toHaveBeenCalledWith("/checkout"),
     );
     expect(JSON.parse(localStorage.getItem(SESSION_KEY) ?? "{}")).toMatchObject(
-      { token: "mock-jwt-token-fde-2026", user: { name: "Mohit" } },
+      {
+        accessToken: expect.stringMatching(/^fde-access\./),
+        user: { name: "Mohit" },
+      },
     );
   });
 
