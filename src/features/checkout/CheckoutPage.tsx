@@ -1,4 +1,7 @@
-import { Link, useNavigate } from "react-router";
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -16,7 +19,7 @@ import { useCreateOrderMutation } from "../orders/api";
 import { CheckoutFormSchema, type CheckoutFormValues } from "./checkoutSchema";
 
 export function CheckoutPage() {
-  const navigate = useNavigate();
+  const router = useRouter();
   const { user, isAuthenticated, login } = useAuth();
 
   const items = useCartStore((state) => state.items);
@@ -68,7 +71,7 @@ export function CheckoutPage() {
       });
 
       clearCart();
-      navigate("/orders");
+      router.push("/orders");
     } catch {
       // Error is surfaced via createOrder.isError — no rethrow needed
     }
@@ -88,7 +91,7 @@ export function CheckoutPage() {
           Add hardware from the catalog before checking out.
         </p>
         <Link
-          to="/"
+          href="/"
           className="mt-5 inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />

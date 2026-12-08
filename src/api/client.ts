@@ -16,7 +16,9 @@ export function setAuthToken(token: string | null) {
 }
 
 export const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || "/api",
+  // NEXT_PUBLIC_* vars are inlined into the client bundle at build time.
+  // Never put secrets in them; anything NEXT_PUBLIC_ is visible to users.
+  baseURL: process.env.NEXT_PUBLIC_API_BASE_URL || "/api",
   timeout: 10000,
   headers: {
     "Content-Type": "application/json",

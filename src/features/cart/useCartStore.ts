@@ -68,6 +68,9 @@ export const useCartStore = create<CartState>()(
     }),
     {
       name: "fde-cart-storage",
+      // Next renders on the server first. Rehydrate in <Providers> after mount
+      // so the server HTML (empty cart) matches the first client render.
+      skipHydration: true,
     },
   ),
 );

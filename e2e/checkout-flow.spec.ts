@@ -22,7 +22,7 @@ test("happy path: sign in, add to cart, check out, see the order in history", as
 }) => {
   await test.step("protected route redirects a guest to sign in", async () => {
     await page.goto("/orders");
-    await expect(page).toHaveURL(/\/login$/);
+    await expect(page).toHaveURL(/\/login\?from=%2Forders$/);
     await expect(
       page.getByRole("heading", { name: /sign in required/i }),
     ).toBeVisible();

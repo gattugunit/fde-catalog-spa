@@ -1,5 +1,8 @@
+"use client";
+
 import { memo } from "react";
-import { Link } from "react-router";
+import Link from "next/link";
+import Image from "next/image";
 import { Star, ShoppingCart, Plus, Minus } from "lucide-react";
 import type { Product } from "./schemas";
 import { useCartStore } from "../cart/useCartStore";
@@ -7,11 +10,14 @@ import { useCartStore } from "../cart/useCartStore";
 interface ProductCardProps {
   product: Product;
   onAddToCart?: (product: Product) => void;
+  /** Preload above-the-fold images: they are the catalog's LCP candidates */
+  imagePreload?: boolean;
 }
 
 export const ProductCard = memo(function ProductCard({
   product,
   onAddToCart,
+  imagePreload = false,
 }: ProductCardProps) {
   // Fine-grained selector: this card only re-renders when its own quantity changes
   const quantity = useCartStore(
@@ -32,14 +38,16 @@ export const ProductCard = memo(function ProductCard({
   return (
     <article className="group flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:shadow-md">
       <Link
-        to={`/products/${product.id}`}
+        href={`/products/${product.id}`}
         className="relative aspect-4/3 overflow-hidden bg-slate-100"
       >
-        <img
+        <Image
           src={product.imageUrl}
           alt={product.title}
-          className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-          loading="lazy"
+          fill
+          sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+          preload={imagePreload}
+          className="object-cover transition duration-300 group-hover:scale-105"
         />
         <span className="absolute top-3 left-3 rounded-full bg-white px-2.5 py-0.5 text-xs font-medium text-slate-700 capitalize">
           {product.category}
@@ -49,7 +57,7 @@ export const ProductCard = memo(function ProductCard({
       <div className="flex flex-1 flex-col p-4">
         <div className="mb-1 flex items-center justify-between gap-2">
           <Link
-            to={`/products/${product.id}`}
+            href={`/products/${product.id}`}
             className="line-clamp-1 font-semibold text-slate-900 hover:text-indigo-600"
           >
             {product.title}

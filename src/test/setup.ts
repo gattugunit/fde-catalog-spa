@@ -1,8 +1,16 @@
 import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
-import { afterAll, afterEach, beforeAll } from "vitest";
+import { afterAll, afterEach, beforeAll, vi } from "vitest";
 import { server } from "./mswServer";
+import { resetMockNavigation } from "./mockNavigation";
 import { useCartStore } from "@/features/cart/useCartStore";
+import { resetOrders } from "@/data/catalog";
+
+// Replace Next's router hooks for every test file (see mockNavigation.ts).
+vi.mock("next/navigation", async () => {
+  const { nextNavigationModule } = await import("./mockNavigation");
+  return nextNavigationModule;
+});
 
 beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
 
@@ -13,6 +21,8 @@ afterEach(() => {
   // Clear persisted snapshot too, so `persist` can't rehydrate stale items
   useCartStore.persist.clearStorage();
   useCartStore.setState({ items: [] });
+  resetOrders(); // Orders created by one test must not leak into the next
+  resetMockNavigation();
 });
 
 afterAll(() => server.close());

@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * Day 2 – Large-List Performance Demo
  * Generates 500 synthetic products and renders them through VirtualCatalogList.

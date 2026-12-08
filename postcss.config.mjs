@@ -1,0 +1,4 @@
+// Tailwind CSS v4 runs as a PostCSS plugin under Next.js.
+export default {
+  plugins: { "@tailwindcss/postcss": {} },
+};
