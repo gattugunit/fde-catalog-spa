@@ -45,7 +45,12 @@ export function PerfDemoPage() {
         </p>
       </div>
 
-      <VirtualCatalogList products={products} containerHeight={640} />
+      {/* Synthetic products have no detail pages, so rows don't link anywhere */}
+      <VirtualCatalogList
+        products={products}
+        containerHeight={640}
+        linkToDetail={false}
+      />
     </section>
   );
 }
