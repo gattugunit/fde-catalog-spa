@@ -5,7 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { server } from "@/test/mswServer";
 import { renderWithProviders } from "@/test/renderWithProviders";
-import { createOrder } from "@/data/catalog";
+import { createOrder } from "@/mocks/db";
 import { Toaster } from "@/components/ui/Toaster";
 import { readSavedSession, saveTestSession } from "@/test/session";
 import { OrdersPage } from "@/features/orders/OrdersPage";

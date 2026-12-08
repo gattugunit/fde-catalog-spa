@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { renderWithProviders } from "@/test/renderWithProviders";
 import { mockRouter } from "@/test/mockNavigation";
 import { SESSION_KEY, saveTestSession } from "@/test/session";
-import { DEMO_CREDENTIALS } from "@/data/catalog";
+import { DEMO_CREDENTIALS } from "@/mocks/db";
 import { LoginPage, safeRedirect } from "@/features/auth/LoginPage";
 import { ProtectedRoute } from "@/features/auth/ProtectedRoute";
 

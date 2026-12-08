@@ -1,8 +1,10 @@
-// src/data/catalog.ts
-// Single source of mock data, shared by:
-//   - Next.js Route Handlers (src/app/api/**)        → the "real" API in dev/prod
-//   - Server Components (home + product pages, SSG)  → read directly, no HTTP hop
-//   - MSW handlers (src/mocks/handlers.ts)           → the API inside Vitest
+// src/mocks/db.ts
+// The mock backend's "database". Delete it (with src/app/api and
+// src/mocks/handlers.ts) once the real backend is connected. Used by:
+//   - Next.js Route Handlers (src/app/api/**)  → the mock API in dev/prod
+//   - src/server/catalog.ts                     → Server Components, when no
+//                                                 API_BASE_URL is configured
+//   - MSW handlers (src/mocks/handlers.ts)     → the API inside Vitest
 import type { Order, OrderPage, OrderQuery, Product } from "@/api/contracts";
 
 export const PRODUCTS: Product[] = [

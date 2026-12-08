@@ -1,6 +1,6 @@
 // PATCH /api/orders/:id  body: { "status": "cancelled" }
 import { OrderPatchSchema } from "@/api/contracts";
-import { cancelOrder } from "@/data/catalog";
+import { cancelOrder } from "@/mocks/db";
 import { requireAuth } from "@/lib/apiAuth";
 import { apiError, readJson, validationError } from "@/lib/apiResponse";
 

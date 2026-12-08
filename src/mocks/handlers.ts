@@ -17,18 +17,18 @@ import {
   checkCredentials,
   createOrder,
   queryOrders,
-} from "@/data/catalog";
+} from "@/mocks/db";
 import { requireAuth } from "@/lib/apiAuth";
 import { apiError, readJson, validationError } from "@/lib/apiResponse";
 import { issueAccessToken } from "@/lib/tokens";
 
 export const handlers = [
-  http.get("*/api/products", async () => {
+  http.get("*/products", async () => {
     await delay(300); // Lets tests observe the loading state
     return HttpResponse.json(PRODUCTS);
   }),
 
-  http.get("*/api/products/:id", async ({ params }) => {
+  http.get("*/products/:id", async ({ params }) => {
     await delay(200);
     const product = PRODUCTS.find((p) => p.id === params.id);
     if (!product) return apiError(404, "not_found", "Product not found");

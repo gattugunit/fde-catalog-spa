@@ -3,7 +3,7 @@
 // sends it as a Bearer header). The refresh token goes in an httpOnly cookie.
 import { cookies } from "next/headers";
 import { LoginRequestSchema, type LoginResponse } from "@/api/contracts";
-import { MOCK_USER, checkCredentials } from "@/data/catalog";
+import { MOCK_USER, checkCredentials } from "@/mocks/db";
 import { apiError, readJson, validationError } from "@/lib/apiResponse";
 import {
   REFRESH_COOKIE,

@@ -1,5 +1,5 @@
 // GET /api/products/:id
-import { getProductById } from "@/data/catalog";
+import { getProductById } from "@/mocks/db";
 import { apiError } from "@/lib/apiResponse";
 
 export async function GET(

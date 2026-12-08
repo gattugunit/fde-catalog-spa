@@ -1,6 +1,6 @@
 // GET/POST /api/orders — requires a valid access token.
 import { CreateOrderRequestSchema, OrderQuerySchema } from "@/api/contracts";
-import { createOrder, queryOrders } from "@/data/catalog";
+import { createOrder, queryOrders } from "@/mocks/db";
 import { requireAuth } from "@/lib/apiAuth";
 import { readJson, validationError } from "@/lib/apiResponse";
 
