@@ -16,7 +16,7 @@ const MOCK_PRODUCTS: Product[] = [
   },
   {
     id: "prod-2",
-    title: "Sony WH-1000XM5 ANC Headphones",
+    title: "SONY WH-1000XM5 ANC Headphones",
     description:
       "Industry-leading noise cancellation with 30-hour battery and multipoint Bluetooth.",
     price: 349,
