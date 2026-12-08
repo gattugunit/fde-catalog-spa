@@ -15,7 +15,9 @@
     "test:e2e": "playwright test",
     "prepare": "husky",
     "start": "next start",
-    "typecheck": "next typegen && tsc --noEmit"
+    "typecheck": "next typegen && tsc --noEmit",
+    "openapi": "UPDATE_OPENAPI=1 vitest run src/api/contracts",
+    "analyze": "next analyze"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.7",
