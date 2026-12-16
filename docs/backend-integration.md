@@ -6,6 +6,11 @@ configuration plus a short checklist, not a rewrite.
 
 ## 1. Build the backend to the contract
 
+A backend that implements this contract exists:
+[fde-catalog-api](https://github.com/gattugunit/fde-catalog-api) (Express 5).
+Run it on port 4000 and set both variables below to
+`http://localhost:4000/v1`; the full Playwright suite passes against it.
+
 Implement the endpoints in `docs/api/openapi.json`. The parts most often
 missed:
 
