@@ -17,11 +17,9 @@ test("an expired access token is refreshed via the httpOnly cookie", async ({
   const refreshCookie = (await context.cookies()).find(
     (c) => c.name === "fde_refresh",
   );
-  expect(refreshCookie).toMatchObject({
-    httpOnly: true,
-    sameSite: "Strict",
-    path: "/api/auth",
-  });
+  // Scoped to the auth endpoints: /api/auth (mock) or /v1/auth (Express API)
+  expect(refreshCookie).toMatchObject({ httpOnly: true, sameSite: "Strict" });
+  expect(refreshCookie?.path).toMatch(/\/auth$/);
   expect(await page.evaluate(() => document.cookie)).not.toContain(
     "fde_refresh",
   );
@@ -40,7 +38,7 @@ test("an expired access token is refreshed via the httpOnly cookie", async ({
   );
 
   const refreshed = page.waitForResponse(
-    (r) => r.url().endsWith("/api/auth/refresh") && r.status() === 200,
+    (r) => r.url().endsWith("/auth/refresh") && r.status() === 200,
   );
   await page.reload();
   await refreshed;

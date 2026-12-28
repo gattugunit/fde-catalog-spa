@@ -196,7 +196,8 @@ describe("OrdersPage: cancel an order (optimistic update)", () => {
     const opener = screen.getByRole("button", { name: /^cancel order ORD-/i });
 
     await user.click(opener);
-    const dialog = screen.getByRole("alertdialog", {
+    // The dialog's code loads on demand, so wait for it: findBy, not getBy
+    const dialog = await screen.findByRole("alertdialog", {
       name: /cancel order ORD-/i,
     });
     expect(dialog).toHaveAccessibleDescription(/can't be undone/i);
@@ -218,7 +219,7 @@ describe("OrdersPage: cancel an order (optimistic update)", () => {
     expect(opener).toHaveFocus();
 
     await user.click(opener);
-    await user.click(screen.getByRole("button", { name: "Keep order" }));
+    await user.click(await screen.findByRole("button", { name: "Keep order" }));
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
     expect(dataRows()[0]).toHaveTextContent("processing");
   });
@@ -242,7 +243,9 @@ describe("OrdersPage: cancel an order (optimistic update)", () => {
     await user.click(
       screen.getByRole("button", { name: `Cancel order ${orderId}` }),
     );
-    await user.click(screen.getByRole("button", { name: "Cancel order" }));
+    await user.click(
+      await screen.findByRole("button", { name: "Cancel order" }),
+    );
 
     // Server hasn't responded yet, but the UI already shows the result
     await waitFor(() => expect(dataRows()[0]).toHaveTextContent("cancelled"));
@@ -273,7 +276,9 @@ describe("OrdersPage: cancel an order (optimistic update)", () => {
     await user.click(
       screen.getByRole("button", { name: `Cancel order ${orderId}` }),
     );
-    await user.click(screen.getByRole("button", { name: "Cancel order" }));
+    await user.click(
+      await screen.findByRole("button", { name: "Cancel order" }),
+    );
     await waitFor(() => expect(dataRows()[0]).toHaveTextContent("cancelled"));
 
     release();
